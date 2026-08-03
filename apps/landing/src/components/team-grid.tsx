@@ -6,22 +6,6 @@ import { useGSAP } from "@gsap/react";
 import { gsap, Draggable } from "@/lib/gsap";
 import { GhostHeadline } from "@/components/ghost-headline";
 
-/**
- * Team strip — spec §4.6, reference 0:29–0:32.
- *
- * Ghost-reveal headline, then a row of B/W portraits that slides up at ~1.2×
- * while the headline exits, so the two briefly overlap. The row is a draggable
- * carousel (Draggable + Inertia, §9) rather than a fixed grid — the reference
- * runs past the right edge and you pull it along.
- *
- * Each portrait is anchored to the BOTTOM of its card with headroom above,
- * which is where the role/name caption appears on hover; that empty upper band
- * is the design, not padding. Hover also switches the cursor to the red
- * LinkedIn disc (§4.2).
- */
-
-// Placeholder copy — obvious to find and replace. The fifth has no portrait
-// yet; it renders as an empty card in the house style, like the carousel tiles.
 const MEMBERS = [
   {
     name: "Awoyemi Abiola",
@@ -44,10 +28,6 @@ export function TeamGrid() {
         const track = q("[data-team-row]")[0];
         const viewport = q("[data-team-viewport]")[0];
         if (!track || !viewport) return;
-
-        // The row runs faster than the page so it catches up with the exiting
-        // headline (§4.6). Scrubbed, so it mirrors on the way back up.
-        // yPercent only — Draggable owns x, and the two compose.
         gsap.fromTo(
           track,
           { yPercent: 14 },
@@ -72,8 +52,6 @@ export function TeamGrid() {
         const drag = Draggable.create(track, {
           type: "x",
           inertia: true,
-          // The custom cursor supplies the affordance; Draggable's own grab
-          // cursors would fight it.
           cursor: "inherit",
           activeCursor: "inherit",
           allowNativeTouchScrolling: true,
@@ -116,18 +94,11 @@ export function TeamGrid() {
             <a
               key={m.name}
               href="#contact"
-              // Not "link" — that state is the plain small inflate and
-              // deliberately suppresses the label, so LinkedIn never showed.
               data-cursor="linkedin"
               data-cursor-label="LinkedIn"
-              // motion-reduce width is a quarter, not a half: these are 0.62
-              // aspect, so half-width cards are ~770px across and five of them
-              // wrapped made the static page taller than the animated one.
               className="group relative block aspect-[0.62] w-[24vw] min-w-[190px] shrink-0 overflow-hidden bg-concrete/45 motion-reduce:w-[calc(25%-1.2rem)] motion-reduce:min-w-0"
-              // Let the drag win over the click when the pointer has moved.
               onDragStart={(e) => e.preventDefault()}
             >
-              {/* Caption lives in the headroom above the portrait. */}
               <span className="pointer-events-none absolute inset-x-0 top-[13%] z-10 px-3 text-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                 <span className="block text-[0.8125rem] text-ink-muted">
                   {m.role}
@@ -136,9 +107,6 @@ export function TeamGrid() {
                   {m.name}
                 </span>
               </span>
-
-              {/* Anchored to the bottom; sources are pre-normalised to one ratio
-                  so every card crops identically. */}
               {m.src && (
                 <Image
                   src={m.src}

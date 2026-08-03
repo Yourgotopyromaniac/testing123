@@ -28,6 +28,7 @@
 //
 //   node scripts/prepare-assets.mjs
 
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -204,16 +205,18 @@ await mkdir(OUT_APP, { recursive: true });
 
 // The app background is a single 329KB path of wireframe mesh. Rasterising is
 // worse on both counts — 161KB of WebP at 1600px AND aliasing on 1px lines — so
-// it ships as SVG with the coordinate precision cut to 1dp. On a 1283-unit
-// viewBox drawn near 1500px that is ~0.12px of error, and it saves a third:
-// 140KB gzipped down to 94KB.
+// it ships as SVG, copied verbatim.
+//
+// It is NOT worth trimming coordinate precision with a regex. The obvious one,
+// /-?\d+\.\d+/g, reads the compact pair ".137.137" as the single number
+// 137.137, rounds it to 137.1 and writes back ".137.1" — quietly deleting an
+// argument from every elliptical arc in the file. A malformed arc kills the
+// whole `d`, so the mesh rendered as a blank rectangle. Doing this safely means
+// tokenising path data properly, and it buys ~45KB. Not the trade.
 {
   const raw = await readFile(path.resolve(SRC, "app-bg.svg"), "utf8");
-  const lean = raw.replace(/-?\d+\.\d+/g, (m) =>
-    String(parseFloat(parseFloat(m).toFixed(1))),
-  );
-  await writeFile(path.join(OUT_APP, "bg.svg"), lean, "utf8");
-  console.log(`app/bg.svg`.padEnd(30) + ` ${(lean.length / 1024) | 0}KB (from ${(raw.length / 1024) | 0}KB)`);
+  await writeFile(path.join(OUT_APP, "bg.svg"), raw, "utf8");
+  console.log(`app/bg.svg`.padEnd(30) + ` ${(raw.length / 1024) | 0}KB`);
 }
 
 await alphaFromMask("peaks_FRONT.webp", "peaks_FRONT_alpha.webp", "peaks-front.webp");
@@ -243,22 +246,34 @@ for (const f of ["dried-flower.webp", "dandelion.webp", "seed-head.webp", "thist
   );
 }
 
-for (let i = 1; i <= 4; i++) {
-  const b = await buildPortrait(`member-${i}.png`, `member-${i}.webp`);
-  console.log(`  member-${i} subject bbox ${b.w}x${b.h} at ${b.x0},${b.y0}  aspect=${(b.w/b.h).toFixed(2)}`);
-}
-for (let i = 1; i <= 4; i++) {
-  const m = await sharp(path.join(OUT_TEAM, `member-${i}.webp`)).metadata();
-  console.log(
-    `team/member-${i}.webp`.padEnd(30) +
-      ` ${m.width}x${m.height}  ${(m.size / 1024) | 0}KB`,
-  );
+// The portraits are the one input that gets replaced by hand, so the raw
+// sources may simply not be here — public/team is then already final. Skip
+// rather than throw: this step sits in the middle of the run, and an
+// exception here took the map step down with it.
+if (existsSync(path.join(SRC, "team"))) {
+  for (let i = 1; i <= 4; i++) {
+    const b = await buildPortrait(`member-${i}.png`, `member-${i}.webp`);
+    console.log(`  member-${i} subject bbox ${b.w}x${b.h} at ${b.x0},${b.y0}  aspect=${(b.w/b.h).toFixed(2)}`);
+  }
+  for (let i = 1; i <= 4; i++) {
+    const m = await sharp(path.join(OUT_TEAM, `member-${i}.webp`)).metadata();
+    console.log(
+      `team/member-${i}.webp`.padEnd(30) +
+        ` ${m.width}x${m.height}  ${(m.size / 1024) | 0}KB`,
+    );
+  }
+} else {
+  console.log(`team/`.padEnd(30) + ` skipped — no ${path.join(SRC, "team")}`);
 }
 
-await buildMap();
-{
+// Same story as the portraits — the snippet is hand-pasted reference material
+// that may not be checked out.
+if (existsSync(MAP_SNIPPET)) {
+  await buildMap();
   const m = await sharp(path.join(OUT_MAP, "europe.webp")).metadata();
   console.log(
     `map/${"europe.webp".padEnd(21)} ${m.width}x${m.height}  alpha=${!!m.hasAlpha}  ${(m.size / 1024) | 0}KB`,
   );
+} else {
+  console.log(`map/`.padEnd(30) + ` skipped — no ${MAP_SNIPPET}`);
 }

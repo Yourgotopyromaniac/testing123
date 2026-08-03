@@ -8,14 +8,6 @@ const DEFAULT_LABELS: Record<string, string> = {
   view: "VIEW",
 };
 
-/**
- * Custom cursor: a small red dot trailing the pointer, plus a label disc
- * that inflates over [data-cursor] targets (spec §4.2).
- *   data-cursor="link"            → modest inflate, no label
- *   data-cursor="drag" | "view"   → full inflate + DRAG/VIEW label
- *   data-cursor-label="LinkedIn"  → overrides the label text
- * Fine pointers only; absent on touch and under reduced motion.
- */
 export function Cursor() {
   const [enabled, setEnabled] = useState(false);
   const dotRef = useRef<HTMLDivElement>(null);
@@ -46,7 +38,6 @@ export function Cursor() {
     let seen = false;
     const onMove = (e: PointerEvent) => {
       if (!seen) {
-        // First event: place both elements instantly, then reveal.
         seen = true;
         gsap.set([dot, disc], { x: e.clientX, y: e.clientY });
         gsap.to([dot, disc], { autoAlpha: 1, duration: 0.2 });
@@ -59,8 +50,6 @@ export function Cursor() {
 
     const setState = (state: string | null, labelText: string) => {
       document.documentElement.style.cursor = state ? "none" : "";
-      // The dot hides whenever the disc is up. Both were being drawn, and at
-      // speed the dot outruns the slower-trailing disc and pops out the side.
       const dotVisible = !state || state === "link";
       gsap.to(dot, {
         autoAlpha: dotVisible ? 1 : 0,
@@ -128,13 +117,6 @@ export function Cursor() {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-50">
-      {/* The label is KNOCKED OUT of the disc, not drawn on top of it — the page
-          shows through the lettering. CSS can't do that (`mix-blend-mode` has no
-          destination-out; that's a canvas operator), so the disc is an SVG whose
-          circle carries a luminance mask: white rect = keep, black text = hole.
-          Fading the text's opacity fades the hole, because black-at-0 composites
-          back to white. The circle is slightly translucent so whatever is behind
-          tints it, as in the reference. */}
       <svg
         ref={discRef}
         viewBox="0 0 112 112"

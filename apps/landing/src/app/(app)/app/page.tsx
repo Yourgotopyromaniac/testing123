@@ -1,76 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { SAMPLE_CASES, SAMPLE_COMPONENT, type TestCase } from "./sample-run";
+import { SAMPLE_CASES, SAMPLE_COMPONENT, SAMPLE_SUITE } from "./sample-run";
+import { CaseRow, CodeBlock, CopyButton } from "./case-list";
 
-/**
- * The tool — one page, pre-baked. Layout follows the investor-portal reference:
- * a slim bar, a single narrow centred column, labelled fields with hairline
- * borders, a solid ink button, and the wireframe mesh bleeding off the bottom.
- *
- * The flow is the product's own: paste, commit a prediction, then generate —
- * and the reasoning stays hidden behind a per-case reveal, because handing it
- * over immediately removes the reason to predict at all.
- *
- * Uploads are stubbed rather than hidden: the control is present and visibly
- * unavailable, which reads as "not yet" instead of "not planned".
- */
 
 type Stage = "input" | "results";
-
-function CaseRow({ item, open, onToggle }: { item: TestCase; open: boolean; onToggle: () => void }) {
-  return (
-    <li className="border-t border-hairline">
-      <button
-        type="button"
-        onClick={onToggle}
-        data-cursor="link"
-        aria-expanded={open}
-        className="flex w-full items-start gap-4 py-5 text-left"
-      >
-        <span className="mt-[0.15rem] w-[7.5rem] shrink-0 text-[0.6875rem] tracking-[0.08em] text-ink-muted uppercase">
-          {item.kind}
-        </span>
-        <span className="flex-1 text-[0.9375rem] leading-snug">{item.title}</span>
-        <span
-          aria-hidden="true"
-          className="mt-[0.15rem] shrink-0 text-[0.75rem] text-red"
-        >
-          {open ? "Hide" : "Why"}
-        </span>
-      </button>
-      {open && (
-        <p className="max-w-[62ch] pb-6 pl-[8.5rem] text-[0.875rem] leading-[1.6] text-ink/75">
-          {item.reasoning}
-        </p>
-      )}
-    </li>
-  );
-}
 
 export default function AppPage() {
   const [stage, setStage] = useState<Stage>("input");
   const [code, setCode] = useState(SAMPLE_COMPONENT);
   const [prediction, setPrediction] = useState("");
-  const [open, setOpen] = useState<string[]>([]);
-
-  const toggle = (id: string) =>
-    setOpen((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-
-  const allOpen = open.length === SAMPLE_CASES.length;
+  const [showSuite, setShowSuite] = useState(false);
 
   return (
-    <main className="relative min-h-dvh overflow-hidden pt-16">
-      {/* Wireframe mesh, bled off the bottom exactly as the portal does. */}
-      <img
-        src="/app/bg.svg"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 w-full min-w-[1100px] opacity-70 select-none"
-      />
-
+    <main className="relative min-h-dvh pt-16">
       <div className="relative z-10 mx-auto w-full max-w-[46rem] px-6 pt-[7vh] pb-[16vh]">
         <p className="text-[0.8125rem] text-ink-muted">Testing123</p>
         <h1 className="mt-2 text-[clamp(1.5rem,2.4vw,2rem)] font-medium tracking-tight">
@@ -158,30 +102,32 @@ export default function AppPage() {
               </div>
             )}
 
-            <div className="mt-8 flex items-baseline justify-between gap-4">
+            <div className="mt-8 flex flex-wrap items-baseline justify-between gap-4">
               <p className="text-[0.875rem] text-ink-muted">
-                {SAMPLE_CASES.length} cases · reasoning hidden until you ask
+                {SAMPLE_CASES.length} cases · reasoning shown, code on request
               </p>
-              <button
-                type="button"
-                data-cursor="link"
-                onClick={() =>
-                  setOpen(allOpen ? [] : SAMPLE_CASES.map((c) => c.id))
-                }
-                className="nav-link text-[0.8125rem]"
-              >
-                {allOpen ? "Hide all" : "Reveal all"}
-              </button>
+              <span className="flex items-center gap-5">
+                <button
+                  type="button"
+                  data-cursor="link"
+                  onClick={() => setShowSuite((v) => !v)}
+                  className="nav-link text-[0.8125rem]"
+                >
+                  {showSuite ? "Hide full suite" : "Show full suite"}
+                </button>
+                <CopyButton text={SAMPLE_SUITE} label="Copy all" />
+              </span>
             </div>
 
-            <ul className="mt-4 border-b border-hairline">
+            {showSuite && (
+              <div className="mt-5">
+                <CodeBlock code={SAMPLE_SUITE} name="QuantityStepper.test.tsx" />
+              </div>
+            )}
+
+            <ul className="mt-2 border-b border-hairline">
               {SAMPLE_CASES.map((c) => (
-                <CaseRow
-                  key={c.id}
-                  item={c}
-                  open={open.includes(c.id)}
-                  onToggle={() => toggle(c.id)}
-                />
+                <CaseRow key={c.id} item={c} />
               ))}
             </ul>
 
@@ -190,7 +136,7 @@ export default function AppPage() {
               data-cursor="link"
               onClick={() => {
                 setStage("input");
-                setOpen([]);
+                setShowSuite(false);
               }}
               className="mt-8 w-full border border-ink py-4 text-[0.9375rem] font-medium transition-colors hover:bg-ink hover:text-paper"
             >

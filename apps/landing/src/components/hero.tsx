@@ -7,27 +7,6 @@ import { gsap } from "@/lib/gsap";
 
 const CLOUD = { src: "/hero/cloud.webp", width: 1096, height: 418 };
 
-/**
- * Hero — spec §4.1, timings measured off docs/screen-recording.mp4 (0:00–0:05).
- *
- * Landscape: background haze / middle peak / front ridge are three registered
- * frames of the same 3200×1282 canvas, so each is simply a full-bleed
- * object-cover layer — no per-layer offsets. Drifting cloud sprites sit
- * between them for the idle ambient.
- *
- * Motion, in three independent passes so they never fight over a property:
- *   intro    — group autoAlpha + scale settle; copy rises in behind it
- *   idle     — per-layer scale/drift loops (inner layers only)
- *   parallax — group yPercent only, scrubbed
- *
- * Parallax note: in the reference the copy exits at a true 1× (no extra
- * translate, no fade — it stays solid black on the way out) while the ridge
- * tracks at ~0.63× of it. We get the 1× free from normal flow and buy the
- * lag by pushing the group *down* 37vh across the scroll. The consequence is
- * that the landscape trails below the section by 37vh at the end and shows
- * through the next panel, which is what the reference does at 0:05 — hence
- * the section clips X only.
- */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -37,20 +16,27 @@ export function Hero() {
       const landscape = q("[data-landscape]");
 
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        // --- intro (0:00–0:02): the landscape develops in behind set copy ---
         gsap.set(landscape, { autoAlpha: 0, scale: 1.08 });
-        // `y: 0` matters. globals.css pre-hides the lines with translateY(108%),
-        // but getComputedStyle resolves that to px, so GSAP reads it as a pixel
-        // offset and the tween below animates yPercent against a leftover y.
         gsap.set(q("[data-line-inner]"), { yPercent: 108, y: 0 });
+        // No gsap.set for the headline: its from-state is the CSS above, and
+        // per-line offsets would need a function-based value here. GSAP reads
+        // the computed translateX (ems already resolved to px) and tweens it to
+        // 0 — safe, unlike the % transforms elsewhere in this file, which
+        // getComputedStyle also resolves to px and GSAP then double-applies.
         gsap.set(q("[data-fade-in]"), { autoAlpha: 0 });
 
         const intro = gsap.timeline({ defaults: { ease: "power2.out" } });
         intro
           .to(landscape, { autoAlpha: 1, scale: 1, duration: 1.8 }, 0)
           .to(
-            q("[data-headline] [data-line-inner]"),
-            { yPercent: 0, duration: 1.1, stagger: 0.08, ease: "power3.out" },
+            q("[data-head-line]"),
+            {
+              x: 0,
+              autoAlpha: 1,
+              duration: 1.1,
+              stagger: 0.08,
+              ease: "power3.out",
+            },
             0.15,
           )
           .to(
@@ -59,8 +45,6 @@ export function Hero() {
             0.55,
           )
           .to(q("[data-fade-in]"), { autoAlpha: 1, duration: 0.7 }, 1.05);
-
-        // --- idle ambient: inner layers only, so the group stays free ---
         const drift = (sel: string, vars: gsap.TweenVars) =>
           gsap.to(q(sel), {
             ease: "sine.inOut",
@@ -85,9 +69,6 @@ export function Hero() {
           transformOrigin: "50% 100%",
           duration: 16,
         });
-        // Clouds carry the "alive" read, so they run noticeably quicker than
-        // the peaks and never in lockstep — each gets its own period,
-        // direction, swell and phase offset.
         drift("[data-cloud='a']", {
           xPercent: 21,
           y: -17,
@@ -108,10 +89,6 @@ export function Hero() {
           duration: 6.5,
           delay: 0.6,
         });
-
-        // The scroll hint has done its job the moment you scroll — the
-        // reference drops it almost immediately rather than carrying it down
-        // the hero. Its own short scrub, not part of the parallax timeline.
         gsap.to(q("[data-scroll-hint]"), {
           autoAlpha: 0,
           ease: "none",
@@ -122,12 +99,6 @@ export function Hero() {
             scrub: true,
           },
         });
-
-        // --- scroll parallax ---
-        // Runs across the hero AND the panel below it: in the reference the
-        // ridge is still filling the frame behind that panel's headline and
-        // only clears as the stats panel arrives (0:05.6 vs 0:06.4). Ending at
-        // the hero's own bottom dropped it a full panel early.
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: root.current,
@@ -139,20 +110,21 @@ export function Hero() {
           defaults: { ease: "none", duration: 1 },
         });
         tl.to(landscape, { yPercent: 166 }, 0)
-          // small differential on top of the group for depth
           .to(q("[data-layer-bg]"), { yPercent: 7 }, 0)
           .to(q("[data-layer-mid]"), { yPercent: 3 }, 0)
           .to(q("[data-cloud='b'],[data-cloud='c']"), { yPercent: -7 }, 0)
-          // release before the stats panel, or the ridge sits over the cards
-          // Starts at 0.5 — the point the stats section begins entering the
-          // viewport — so the cloud base is already dissolving as it arrives
-          // rather than being clipped by it.
           .to(q("[data-landscape-fade]"), { opacity: 0, duration: 0.45 }, 0.5);
 
         return () => {
-          gsap.set([landscape, q("[data-line-inner]"), q("[data-fade-in]")], {
-            clearProps: "all",
-          });
+          gsap.set(
+            [
+              landscape,
+              q("[data-line-inner]"),
+              q("[data-head-line]"),
+              q("[data-fade-in]"),
+            ],
+            { clearProps: "all" },
+          );
         };
       });
     },
@@ -164,20 +136,14 @@ export function Hero() {
       ref={root}
       id="top"
       data-panel
-      // X only: the landscape is meant to trail past the section bottom.
       className="relative h-dvh overflow-x-clip"
     >
-      {/* Separate element for the release fade: the intro and the parallax both
-          drive [data-landscape], and a scrubbed opacity tween on the same node
-          latches whatever value the intro happens to be mid-way through. */}
       <div
         data-landscape-fade
         className="pointer-events-none absolute inset-0 z-0"
       >
       <div
         data-landscape
-        // The group trails well below the section on scroll, so its bottom edge
-        // is exposed over the next panel — feather it rather than cut.
         className="absolute inset-0 origin-bottom [mask-image:linear-gradient(to_bottom,#000_90%,transparent_100%)]"
       >
         <div data-layer-bg className="absolute inset-0">
@@ -221,9 +187,6 @@ export function Hero() {
           />
         </div>
 
-        {/* Volumetric mist. The reference dissolves the whole lower-left of the
-            ridge into white and keeps only the right-centre crest defined —
-            without this the composite reads ~20 luma too dark and too literal. */}
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/14 to-paper/28 [--tw-gradient-via-position:34%]" />
 
         <Image
@@ -243,33 +206,37 @@ export function Hero() {
       </div>
       </div>
 
-      {/* Copy — rides the page at a true 1×; no scroll tween of its own. */}
       <div className="relative z-30 h-full">
         <h1
           data-headline
           className="absolute top-[26.2%] left-[9.8vw] text-[clamp(3.25rem,11.3vw,14rem)] leading-[0.72] font-medium tracking-[-0.03em]"
         >
+          {/* `slide` is where the line starts relative to its settled indent:
+              "Learn" is already flush so it only fades, while the lower two
+              begin nearer the column edge and travel right into the staircase.
+              Ems, so the offset tracks the fluid type size. */}
           {[
-            { text: "Learn", indent: "0em" },
-            { text: "to", indent: "0.40em" },
-            { text: "test", indent: "0.86em" },
+            { text: "Learn", indent: "0em", slide: "0em" },
+            { text: "to", indent: "0.40em", slide: "-0.28em" },
+            { text: "test", indent: "0.86em", slide: "-0.60em" },
           ].map((line) => (
             <span
               key={line.text}
-              className="block overflow-hidden pb-[0.06em] mb-[-0.06em]"
+              data-head-line
+              className="block"
+              style={
+                {
+                  paddingLeft: line.indent,
+                  "--slide": line.slide,
+                } as React.CSSProperties
+              }
             >
-              <span
-                data-line-inner
-                className="block"
-                style={{ paddingLeft: line.indent }}
-              >
-                {line.text}
-              </span>
+              {line.text}
             </span>
           ))}
         </h1>
 
-        <div className="absolute top-[68.1%] left-[70vw] w-[min(17vw,16.5rem)] min-w-[13rem]">
+        <div className="absolute top-[62%] left-[9.8vw] w-[74vw] md:top-[68.1%] md:left-[70vw] md:w-[min(17vw,16.5rem)] md:min-w-[13rem]">
           <p
             data-lede
             className="text-[clamp(0.95rem,1.52vw,1.6rem)] leading-[1.27] tracking-[-0.01em]"

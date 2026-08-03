@@ -3,28 +3,26 @@ import localFont from "next/font/local";
 import { Cursor } from "@/components/cursor";
 import "./globals.css";
 
-/**
- * The reference's own faces, lifted per §10 — PP Neue Montreal for everything
- * and PP Fragment Serif for the stat numerals. §1 planned Archivo and Playfair
- * Display as Google stand-ins "unless lifted WOFF2s are supplied"; they now are,
- * so `next/font/local` replaces `next/font/google`.
- *
- * Both are commercial faces (Pangram Pangram). The spec's ground rule scopes
- * this to a demo that will never be hosted — if that changes, these are the
- * first things to swap back out.
- */
-// The const name becomes the registered font-family, so these are named
-// explicitly: `serif` would have collided with the CSS generic keyword.
 const neueMontreal = localFont({
   src: [
-    { path: "../fonts/PPNeueMontreal-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/PPNeueMontreal-Medium.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/PPNeueMontreal-Bold.woff2", weight: "700", style: "normal" },
+    {
+      path: "../fonts/PPNeueMontreal-Regular.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../fonts/PPNeueMontreal-Medium.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../fonts/PPNeueMontreal-Bold.woff2",
+      weight: "700",
+      style: "normal",
+    },
   ],
   variable: "--font-sans-local",
   display: "swap",
-  // Keeps the pre-swap layout close, so the ghost-reveal headlines don't
-  // reflow under a scrub that has already measured them.
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
@@ -47,14 +45,20 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${neueMontreal.variable} ${fragmentSerif.variable}`}>
-      <head>
-        {/* Without JS the hero intro never runs, so undo its pre-intro state. */}
-        <noscript>
-          <style>{`[data-landscape],[data-fade-in]{opacity:1!important;visibility:visible!important}[data-line-inner]{transform:none!important}`}</style>
-        </noscript>
-      </head>
+    <html
+      lang="en"
+      className={`${neueMontreal.variable} ${fragmentSerif.variable}`}
+    >
       <body className="min-h-dvh antialiased">
+        {/* Without JS the hero intro never runs, so undo its pre-intro state.
+            This lives in <body>, NOT a hand-written <head> — declaring <head>
+            yourself suppresses Next's metadata injection, which had cost the
+            page its charset, title, icons and viewport tag. With no viewport
+            meta a phone lays out at 980px and scales down, so nothing read as
+            responsive no matter what the CSS said. */}
+        <noscript>
+          <style>{`[data-landscape],[data-fade-in],[data-head-line]{opacity:1!important;visibility:visible!important}[data-line-inner],[data-head-line]{transform:none!important}`}</style>
+        </noscript>
         {children}
         <Cursor />
       </body>

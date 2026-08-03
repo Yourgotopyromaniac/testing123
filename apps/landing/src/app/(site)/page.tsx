@@ -6,18 +6,11 @@ import { Hero } from "@/components/hero";
 import { StatsColumns } from "@/components/stats-columns";
 import { StrategyPanels } from "@/components/strategy-panels";
 
-/**
- * Panel sequence per docs/design-requirements.md §2. Sections below the
- * hero are placeholders — each gets replaced by its real component as the
- * build order (§12) progresses. [data-panel] marks snap points.
- */
 export default function Home() {
   return (
     <main>
       <Hero />
 
-      {/* Background is deliberately transparent: the hero landscape parallaxes
-          down over this panel and has to show through. */}
       <section
         data-panel
         className="relative z-10 grid h-dvh place-items-center"
@@ -31,8 +24,6 @@ export default function Home() {
 
       <StatsColumns />
 
-      {/* Strategies headline (§2, 0:09–0:105) — the entrance for the strategy
-          panels below, on paper before the grey bands start. */}
       <section
         data-panel
         className="relative z-10 grid h-dvh place-items-center"
@@ -45,9 +36,6 @@ export default function Home() {
       </section>
 
       <StrategyPanels />
-
-      {/* The mixed-colour headline (§1) lives INSIDE Carousel — the reference
-          keeps it in the same frame as the arc and the body copy. */}
       <Carousel />
 
       <TeamGrid />
