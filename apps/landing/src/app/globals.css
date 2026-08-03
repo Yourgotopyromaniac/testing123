@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------
+   Design tokens — see docs/design-requirements.md §1.
+   --red and --ink are eyedropped from the reference; the rest are still the
+   spec's provisional values. Note --ink matches the #2B2B2B the lifted glyph
+   SVGs are filled with, which is a good sign the two agree.
+   --------------------------------------------------------------- */
+:root {
+  --red: #e41613;
+  --red-deep: #c11210;
+  --paper: #ffffff;
+  /* The strategy field, eyedropped: every panel rests on this one grey. */
+  --concrete: #d5d5d5;
+  --concrete-deep: #9a9a98;
+  --ink: #2b2b2b;
+  --ink-muted: #9c9c9a;
+  /* Ink at 20%, not a fixed light grey — eyedropped off the nav and footer
+     rules. Being translucent it also sits correctly on the grey strategy
+     bands, where a baked #e4e4e1 read too light. */
+  --hairline: #2b2b2b33;
+}
+
+@theme inline {
+  --color-red: var(--red);
+  --color-red-deep: var(--red-deep);
+  --color-paper: var(--paper);
+  --color-concrete: var(--concrete);
+  --color-concrete-deep: var(--concrete-deep);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-hairline: var(--hairline);
+
+  --font-sans: var(--font-sans-local), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-local), ui-serif, Georgia, serif;
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  /* Medium, not Regular. PP Neue Montreal's Regular is markedly lighter than
+     Archivo's was, so swapping in the real face left the whole page reading
+     thinner than the reference. Medium is its workhorse weight here — nav,
+     body and headlines all sit on it. */
+  font-weight: 500;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Hero intro (§4.1) — the pre-intro state is declared here, not only in GSAP,
+   so the server-rendered markup already paints hidden. Setting it from JS
+   alone flashes the finished hero for a frame before hydration snaps it back.
+   Gated on no-preference, so reduced-motion falls through to the visible
+   state; <noscript> in layout.tsx covers JS-off for everyone else. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-landscape],
+  [data-fade-in] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  [data-line-inner] {
+    transform: translateY(108%);
+  }
+}
+
+/* The stats accent only means anything while it parallaxes; in the static
+   fallback it is a stray red dot. Set here rather than as motion-reduce:hidden,
+   which loses to the base `block` utility on display. */
+@media (prefers-reduced-motion: reduce) {
+  [data-stats-dot] {
+    display: none;
+  }
+
+  /* Strategy zone (§4.4/§7). The four panels are stacked absolutely inside a
+     pinned viewport and revealed by the scrub — with no scrub, three of them
+     stay at opacity 0 and the section is a dead 400vh. Unpin it and let the
+     panels flow, keeping the glyph identities as static per-section marks. */
+  [data-strategy] {
+    height: auto;
+  }
+
+  [data-strategy-inner] {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* The back pane is field + silhouette, which only mean anything behind a
+     sliding front pane; statically they are just a tall coloured block. */
+  [data-pane-back] {
+    display: none;
+  }
+
+  [data-pane-front] {
+    position: relative;
+    transform: none !important;
+    overflow: visible;
+    padding: 5rem 3vw;
+    border-top: 1px solid var(--hairline);
+  }
+
+  [data-pane-front] > * {
+    position: static !important;
+    inset: auto !important;
+    width: auto;
+    max-width: 46ch;
+    text-align: left;
+  }
+
+  /* !important: the panel sets its display colour inline, which otherwise wins.
+     That colour is tuned to sit on the grey bands, and the bands are gone. */
+  [data-pane-front] h2 {
+    mix-blend-mode: normal;
+    color: var(--ink) !important;
+    margin-bottom: 1.5rem;
+  }
+
+  [data-strategy] [data-glyph-layer] {
+    position: static;
+    display: block;
+    mix-blend-mode: normal;
+    margin: 2rem 3vw 0;
+  }
+
+  /* Carousel → static grid (§7). The arc means nothing without rotation. The
+     map, its copy and the dots need no overrides: they animate with gsap.from,
+     so their resting state is the visible one and skipping the tween leaves
+     them exactly where they should be. */
+  /* The vignette exists to soften cards entering and leaving the arc; against
+     a static grid it just dims the outer columns for no reason. */
+  [data-wheel-mask] {
+    position: static;
+    mask-image: none;
+  }
+
+  [data-wheel] {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1.5rem;
+    width: auto;
+    height: auto;
+    transform: none !important;
+  }
+
+  [data-card] {
+    position: static !important;
+    width: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  [data-wheel-caption] {
+    display: none;
+  }
+
+  /* Headline and body copy are absolutely placed against the arc's geometry;
+     with the arc gone they need to rejoin the flow. */
+  [data-carousel-headline],
+  [data-map-copy] {
+    position: static;
+    margin-bottom: 3rem;
+  }
+}
+
+/* The per-card label is scaffolding for the reduced-motion grid; with the wheel
+   turning, the single cresting caption does that job. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-card-label] {
+    display: none;
+  }
+}
+
+/* The bar is transparent over the hero so the landscape reads straight through
+   it, and picks up the paper field once past it — otherwise the links would sit
+   on whatever section happens to be behind them. The bottom rule stays in both
+   states. Toggled by a data attribute rather than a tween so it still applies
+   under reduced motion, where the slide never runs. */
+[data-nav] {
+  background-color: transparent;
+  /* Declared here rather than as `border-b border-hairline`: the colour
+     utility applied but the width resolved to 0, so the rule never drew. */
+  border-bottom: 1px solid var(--hairline);
+  transition: background-color 0.3s ease;
+}
+
+[data-nav][data-solid="true"] {
+  background-color: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-nav] {
+    transition: none;
+  }
+}
+
+/* Nav links: the underline wipes IN from the left on hover and continues OUT
+   to the right when the hover ends, rather than retracting the way it came —
+   the origin flips between the two states so the rule travels one direction
+   throughout. Drawn as a pseudo-element so only a transform animates. */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.45em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::after {
+    transition: none;
+  }
+}
+
+/* Underlined text links (reference: thin offset underline) */
+.link-underline {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}

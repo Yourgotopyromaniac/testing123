@@ -1,0 +1,15 @@
+{
+  "name": "testing123",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @testing123/landing",
+    "dev:landing": "npm run dev -w @testing123/landing",
+    "dev:web": "npm run dev -w @testing123/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
