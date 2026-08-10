@@ -6,12 +6,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { GhostHeadline } from "@/components/ghost-headline";
 import { LIBRARIES } from "@/lib/libraries";
 
-const LEGAL = [
-  "Legal notice",
-  "Privacy policy",
-  "Cookies policy",
-  "Accessibility",
-];
+const LEGAL = ["Legal notice", "Privacy policy", "Cookies policy"];
 const IDLE_SPEED = 0.35;
 const VELOCITY_GAIN = 0.0016;
 const MAX_SPEED = 9;
@@ -162,7 +157,17 @@ export function Footer() {
           ))}
         </ul>
         <p className="text-ink-muted">
-          © {new Date().getFullYear()} Testing123 — a demo build.
+          © {new Date().getFullYear()} Testing123 — a demo build heavily
+          inspired by{" "}
+          <a
+            href="https://www.tresmarescapital.com/en/"
+            data-cursor="link"
+            className="nav-link text-ink"
+            target="_blank"
+          >
+            tresmarescapital.com
+          </a>
+          .
         </p>
       </div>
     </footer>

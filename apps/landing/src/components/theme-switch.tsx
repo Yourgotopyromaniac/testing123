@@ -60,6 +60,7 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
   const [tipAt, setTipAt] = useState(1);
   const [tipOn, setTipOn] = useState(false);
   const active = useRef<ThemeChoice | null>(null);
+  const canHover = useRef(true);
   const place = useRef<(stop: number) => void>(() => {});
   const setOpen = useRef<(open: boolean, instant?: boolean) => void>(() => {});
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -84,6 +85,7 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
         "(prefers-reduced-motion: reduce)",
       ).matches;
       const hoverable = window.matchMedia("(hover: hover)").matches;
+      canHover.current = hoverable;
       const duration = reduced ? 0 : 0.55;
 
       const toBlock = gsap.quickTo(b, "xPercent", {
@@ -99,9 +101,13 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
         toKnock((-stop * 100) / 3);
       };
 
-      let open = !hoverable;
+      let open = true;
       setOpen.current = (next, instant = false) => {
-        if (next === open) return;
+        // Without hover the rail is simply always out, so there is no state to
+        // animate. A tap still emits pointerenter/pointerleave, which would
+        // otherwise schedule a collapse that then snaps back the moment
+        // clearProps hands the width to the (hover: none) rule.
+        if (!hoverable || next === open) return;
         open = next;
         const stop = THEME_CHOICES.indexOf(active.current ?? "system");
         const d = reduced || instant ? 0 : OPEN_DUR;
@@ -133,6 +139,7 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
       gsap.set(b, { xPercent: stop * 100, x: 0 });
       gsap.set(k, { xPercent: (-stop * 100) / 3, x: 0 });
       if (hoverable) {
+        open = false;
         gsap.set(r, { xPercent: (-stop * 100) / 3, x: 0 });
         gsap.set([f, b], { autoAlpha: 0 });
       }
@@ -160,13 +167,17 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
     closeTimer.current = setTimeout(() => setOpen.current(false), CLOSE_DELAY);
   };
 
+  // Lean and tooltip are both answers to a pointer resting somewhere. A tap has
+  // no such state, so on touch they stay out of the way entirely.
   const point = (i: number) => {
+    if (!canHover.current) return;
     lean(i);
     setTipAt(i);
     setTipOn(true);
   };
 
   const unpoint = () => {
+    if (!canHover.current) return;
     lean(null);
     setTipOn(false);
   };

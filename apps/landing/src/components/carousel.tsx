@@ -83,6 +83,27 @@ export function Carousel() {
           },
         });
 
+        gsap.fromTo(
+          q("[data-dot-pulse]"),
+          { scale: 1, opacity: 0.55 },
+          {
+            scale: 2,
+            opacity: 0,
+            duration: 1.9,
+            ease: "power1.out",
+            repeat: -1,
+            repeatDelay: 0.4,
+            stagger: 0.5,
+            transformOrigin: "50% 50%",
+            scrollTrigger: {
+              trigger: q("[data-map]")[0],
+              start: "top 95%",
+              end: "bottom 5%",
+              toggleActions: "play pause resume pause",
+            },
+          },
+        );
+
         gsap.from(q("[data-map-copy]"), {
           autoAlpha: 0,
           y: 28,
@@ -213,7 +234,13 @@ export function Carousel() {
                 title={d.label}
                 className="absolute block h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-red"
                 style={{ left: `${d.x}%`, top: `${d.y}%` }}
-              />
+              >
+                <span
+                  data-dot-pulse
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-[3px] rounded-full opacity-0 [background:radial-gradient(circle,var(--red)_0%,var(--red)_35%,transparent_72%)]"
+                />
+              </span>
             ))}
           </div>
         </div>
