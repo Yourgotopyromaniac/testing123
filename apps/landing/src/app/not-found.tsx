@@ -60,14 +60,16 @@ export default function NotFound() {
       <Nav />
       <main ref={root} className="relative min-h-dvh overflow-hidden bg-paper">
         <div aria-hidden="true" className="absolute inset-0 z-0">
-          <Image
-            src="/hero/background.webp"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
+          <div data-layer-bg className="absolute inset-0">
+            <Image
+              src="/hero/background.webp"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </div>
 
           <Image
             data-cloud="a"
@@ -77,7 +79,7 @@ export default function NotFound() {
             className="absolute bottom-[26%] -left-[8vw] h-auto w-[58vw] max-w-none opacity-70"
           />
 
-          <div className="absolute inset-0 opacity-55">
+          <div data-layer-mid className="absolute inset-0 opacity-55">
             <Image
               src="/hero/peaks-middle.webp"
               alt=""

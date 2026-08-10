@@ -34,7 +34,7 @@ function CopyButton({
 
 export function CodeBlock({ code, name }: { code: string; name: string }) {
   return (
-    <figure className="border border-hairline bg-white">
+    <figure className="border border-hairline bg-surface">
       <figcaption className="flex items-center justify-between gap-4 border-b border-hairline px-4 py-2.5">
         <span className="font-mono text-[0.6875rem] text-ink-muted">
           {name}

@@ -7,7 +7,6 @@ import { gsap } from "@/lib/gsap";
 import {
   GLYPH_ACTORS,
   GLYPH_CHAINS,
-  GLYPH_POSE,
   GlyphLayer,
 } from "@/components/glyphs";
 
@@ -80,8 +79,10 @@ const PANELS: Panel[] = [
 const PANEL_VH = 110;
 
 const DISPLAY_INK = "var(--ink)";
-const NAV_IDLE = "rgb(43 43 43 / 0.45)";
-const RECEDING_FIELD = "#9a9a98";
+const NAV_IDLE_OPACITY = 0.45;
+const SLIDE_AT = 0.18;
+const SLIDE_DUR = 0.64;
+const SWARM_SCALE = 0.35;
 
 export function StrategyPanels() {
   const root = useRef<HTMLElement>(null);
@@ -117,8 +118,8 @@ export function StrategyPanels() {
           tl.fromTo(
             incoming,
             { yPercent: 100, y: 0 },
-            { yPercent: 0, duration: 0.9, ease: "power2.inOut" },
-            at + 0.05,
+            { yPercent: 0, duration: SLIDE_DUR, ease: "power2.inOut" },
+            at + SLIDE_AT,
           );
           const outgoing = [
             q(`[data-pane-back='${from.key}']`)[0],
@@ -129,58 +130,71 @@ export function StrategyPanels() {
             { yPercent: 0, y: 0 },
             {
               yPercent: -18,
-              duration: 0.9,
+              duration: SLIDE_DUR,
               ease: "power2.inOut",
               immediateRender: false,
             },
-            at + 0.05,
+            at + SLIDE_AT,
           );
           tl.fromTo(
             q(`[data-pane-front='${from.key}']`),
             { autoAlpha: 1 },
-            { autoAlpha: 0, duration: 0.5, immediateRender: false },
-            at + 0.15,
+            { autoAlpha: 0, duration: 0.3, immediateRender: false },
+            at + SLIDE_AT,
           );
           tl.fromTo(
-            q(`[data-pane-back='${from.key}']`),
-            { backgroundColor: "var(--concrete)" },
-            {
-              backgroundColor: RECEDING_FIELD,
-              duration: 0.9,
-              immediateRender: false,
-            },
-            at + 0.05,
+            q(`[data-pane-dim='${from.key}']`),
+            { opacity: 0 },
+            { opacity: 0.45, duration: SLIDE_DUR, immediateRender: false },
+            at + SLIDE_AT,
+          );
+          tl.fromTo(
+            q(`[data-display='${to.key}']`),
+            { autoAlpha: 0.12 },
+            { autoAlpha: 1, duration: 0.3 },
+            at + 0.68,
           );
 
           tl.to(
             q(`[data-nav-item='${from.key}']`),
-            { color: NAV_IDLE, duration: 0.3 },
+            { opacity: NAV_IDLE_OPACITY, duration: 0.3 },
             at + 0.4,
           ).to(
             q(`[data-nav-item='${to.key}']`),
-            { color: "var(--ink)", duration: 0.3 },
+            { opacity: 1, duration: 0.3 },
             at + 0.4,
           );
           const chain = GLYPH_CHAINS[i - 1];
-          const step = 1 / chain.length;
+          const bounds = [0.14];
+          for (let k = 1; k < chain.length; k++) {
+            bounds.push(
+              0.3 + ((k - 1) * 0.22) / Math.max(1, chain.length - 2),
+            );
+          }
+          bounds.push(0.74);
           chain.forEach((frame, k) => {
             GLYPH_ACTORS.forEach((a) => {
               tl.to(
                 q(`[data-glyph-actor='${a}']`),
                 {
                   morphSVG: { shape: frame[a], shapeIndex: 0 },
-                  duration: step,
+                  duration: bounds[k + 1] - bounds[k],
                 },
-                at + k * step,
+                at + bounds[k],
               );
             });
           });
-
-          const pose = GLYPH_POSE[i];
+          // Shrink faster than the morph so in-between geometry is never
+          // seen large.
           tl.to(
             q("[data-glyph-group]"),
-            { rotation: pose.rotate, scale: pose.scale, duration: 1 },
-            at,
+            { scale: SWARM_SCALE, duration: 0.1, ease: "power1.out" },
+            at + 0.14,
+          );
+          tl.to(
+            q("[data-glyph-group]"),
+            { scale: 1, duration: 0.24, ease: "power2.out" },
+            at + 0.74,
           );
         });
       });
@@ -206,6 +220,10 @@ export function StrategyPanels() {
         sizes="100vw"
         className="object-contain object-center"
       />
+      <div
+        data-pane-dim={p.key}
+        className="absolute inset-0 bg-black opacity-0"
+      />
     </div>
   );
 
@@ -217,7 +235,8 @@ export function StrategyPanels() {
       style={{ transform: i === 0 ? undefined : "translateY(100%)" }}
     >
       <h2
-        className="absolute top-[24%] left-[25.5vw] text-[clamp(2.5rem,10.4vw,13rem)] leading-[0.92] font-medium tracking-[-0.03em] mix-blend-darken"
+        data-display={p.key}
+        className="absolute top-[24%] left-[25.5vw] text-[clamp(2.5rem,10.4vw,13rem)] leading-[0.92] font-medium tracking-[-0.03em]"
         style={{ color: DISPLAY_INK }}
       >
         <span className="block">{p.display[0]}</span>
@@ -276,7 +295,10 @@ export function StrategyPanels() {
             <span
               key={p.key}
               data-nav-item={p.key}
-              style={{ color: i === 0 ? "var(--ink)" : NAV_IDLE }}
+              style={{
+                color: "var(--ink)",
+                opacity: i === 0 ? 1 : NAV_IDLE_OPACITY,
+              }}
             >
               {p.nav}
             </span>

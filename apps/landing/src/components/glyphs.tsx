@@ -18,13 +18,6 @@ export const GLYPH_CHAINS: Keyframe[][] = [
   [RECT, SQUARES, PENTAGONS],
 ];
 
-export const GLYPH_POSE = [
-  { rotate: 0, scale: 1 },
-  { rotate: 0, scale: 1 },
-  { rotate: 180, scale: 0.95 },
-  { rotate: 0, scale: 1 },
-];
-
 export const GLYPH_ACTORS = [0, 1, 2, 3] as const;
 
 export function GlyphLayer() {
@@ -32,7 +25,7 @@ export function GlyphLayer() {
     <div
       data-glyph-layer
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-20 grid place-items-center mix-blend-darken"
+      className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
     >
       <svg
         data-glyph-svg

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Cursor } from "@/components/cursor";
 import "./globals.css";
@@ -41,21 +41,26 @@ export const metadata: Metadata = {
     "Paste a component, get the test cases you should write and why and reveal code when you choose.",
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0f" },
+  ],
+};
+
+const THEME_SCRIPT = `try{var d=document.documentElement,c=localStorage.getItem("theme");if(c!=="light"&&c!=="dark")c="system";d.dataset.themeChoice=c;d.dataset.theme=c==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):c}catch(e){var r=document.documentElement;r.dataset.themeChoice="system";r.dataset.theme="light"}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${neueMontreal.variable} ${fragmentSerif.variable}`}
     >
       <body className="min-h-dvh antialiased">
-        {/* Without JS the hero intro never runs, so undo its pre-intro state.
-            This lives in <body>, NOT a hand-written <head> — declaring <head>
-            yourself suppresses Next's metadata injection, which had cost the
-            page its charset, title, icons and viewport tag. With no viewport
-            meta a phone lays out at 980px and scales down, so nothing read as
-            responsive no matter what the CSS said. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <noscript>
           <style>{`[data-landscape],[data-fade-in],[data-head-line]{opacity:1!important;visibility:visible!important}[data-line-inner],[data-head-line]{transform:none!important}`}</style>
         </noscript>

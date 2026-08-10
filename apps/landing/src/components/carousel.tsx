@@ -155,7 +155,7 @@ export function Carousel() {
                   transformOrigin: "50% 50%",
                 }}
               >
-                <div className="grid aspect-[1/1.08] w-full place-items-center border border-hairline bg-white px-[8%]">
+                <div className="grid aspect-[1/1.08] w-full place-items-center border border-hairline bg-surface px-[8%]">
                   <span className="text-center text-[clamp(0.7rem,1.05vw,1.1rem)] leading-[1.15] uppercase font-medium text-red">
                     {label}
                   </span>

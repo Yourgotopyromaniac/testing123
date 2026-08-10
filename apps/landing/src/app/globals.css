@@ -1,20 +1,53 @@
 @import "tailwindcss";
-
 :root {
+  color-scheme: light;
+
   --red: #e41613;
   --red-deep: #c11210;
   --paper: #ffffff;
+  --surface: #ffffff;
   --concrete: #d5d5d5;
   --concrete-deep: #9a9a98;
   --ink: #2b2b2b;
   --ink-muted: #9c9c9a;
   --hairline: #2b2b2b33;
+  --blend-occlude: darken;
+  --img-sky: none;
+  --img-peaks: none;
+  --img-cloud: none;
+  --img-silhouette: none;
+  --img-map: none;
+  --img-mesh: none;
+  --img-portrait: grayscale(1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --red: #ff322d;
+  --red-deep: #e41613;
+  --paper: #0e0e0f;
+  --surface: #171719;
+  --concrete: #1f1f21;
+  --concrete-deep: #34343a;
+  --ink: #ededea;
+  --ink-muted: #86868a;
+  --hairline: #ededea2e;
+
+  --blend-occlude: lighten;
+  --img-sky: invert(1);
+  --img-peaks: brightness(0.26);
+  --img-cloud: brightness(0.3);
+  --img-silhouette: invert(1);
+  --img-map: brightness(0.26);
+  --img-mesh: invert(1);
+  --img-portrait: grayscale(1) brightness(0.86);
 }
 
 @theme inline {
   --color-red: var(--red);
   --color-red-deep: var(--red-deep);
   --color-paper: var(--paper);
+  --color-surface: var(--surface);
   --color-concrete: var(--concrete);
   --color-concrete-deep: var(--concrete-deep);
   --color-ink: var(--ink);
@@ -46,6 +79,40 @@ body {
   outline-offset: 2px;
 }
 
+[data-glyph-layer],
+[data-display] {
+  mix-blend-mode: var(--blend-occlude);
+}
+
+[data-layer-bg] img {
+  filter: var(--img-sky);
+}
+
+[data-layer-mid] img,
+[data-layer-front] img {
+  filter: var(--img-peaks);
+}
+
+[data-cloud] {
+  filter: var(--img-cloud);
+}
+
+[data-silhouette] {
+  filter: var(--img-silhouette);
+}
+
+[data-map] img {
+  filter: var(--img-map);
+}
+
+[data-app-mesh] {
+  filter: var(--img-mesh);
+}
+
+[data-portrait] {
+  filter: var(--img-portrait);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-landscape],
   [data-fade-in] {
@@ -56,11 +123,6 @@ body {
   [data-line-inner] {
     transform: translateY(108%);
   }
-
-  /* The headline does not mask-reveal like the lede does — it starts with the
-     lower lines pulled in toward the column edge and slides them out to their
-     indents. --slide carries each line's offset from the markup, so reduced
-     motion (where this whole block is off) just gets the settled staircase. */
   [data-head-line] {
     opacity: 0;
     visibility: hidden;
@@ -68,11 +130,6 @@ body {
   }
 }
 
-/* Below 768 the pinned zones get the same static treatment as reduced motion:
-   a 3-column stats grid, a pinned 440vh strategy run and an arc with a 46vw
-   radius have no sensible phone form, and they already have a designed static
-   fallback. The JS gates match this breakpoint so nothing animates a layout
-   that CSS has flattened. */
 @media (prefers-reduced-motion: reduce), (max-width: 767px) {
   [data-stats-dot] {
     display: none;
@@ -210,4 +267,52 @@ body {
   text-decoration: underline;
   text-underline-offset: 0.35em;
   text-decoration-thickness: 1px;
+}
+
+[data-theme-frame],
+[data-theme-block] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+[data-theme-choice="light"] [data-theme-block] {
+  transform: translateX(0%);
+}
+
+[data-theme-choice="system"] [data-theme-block] {
+  transform: translateX(100%);
+}
+
+[data-theme-choice="dark"] [data-theme-block] {
+  transform: translateX(200%);
+}
+
+[data-theme-choice="system"] :is([data-theme-rail], [data-theme-knockout]) {
+  transform: translateX(-33.3333%);
+}
+
+[data-theme-choice="dark"] :is([data-theme-rail], [data-theme-knockout]) {
+  transform: translateX(-66.6667%);
+}
+
+@media (hover: none) {
+  [data-theme-switch] {
+    width: 5.25rem;
+  }
+
+  [data-theme-frame],
+  [data-theme-block] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  [data-theme-choice] [data-theme-rail] {
+    transform: none;
+  }
+}
+
+@media (hover: none) and (min-width: 64rem) {
+  [data-theme-switch] {
+    width: 6rem;
+  }
 }

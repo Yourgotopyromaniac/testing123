@@ -32,7 +32,7 @@ const RIGHT_STATS: Stat[] = [
 
 function StatCard({ value, label }: Stat) {
   return (
-    <article className="flex h-[var(--card-h)] flex-col justify-between border border-hairline bg-white p-[1.6rem] motion-reduce:h-auto motion-reduce:min-h-64 max-md:h-auto max-md:min-h-52 max-md:p-5">
+    <article className="flex h-[var(--card-h)] flex-col justify-between border border-hairline bg-surface p-[1.6rem] motion-reduce:h-auto motion-reduce:min-h-64 max-md:h-auto max-md:min-h-52 max-md:p-5">
       <span className="font-serif text-[clamp(1.75rem,4.2vw,5.5rem)] leading-[0.9] text-red">
         {value}
       </span>

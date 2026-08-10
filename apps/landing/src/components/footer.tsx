@@ -97,11 +97,6 @@ export function Footer() {
         data-marquee
         className="mt-[9vh] overflow-x-clip motion-reduce:overflow-x-auto"
       >
-        {/* The loop is a flat xPercent:-50, so the track has to be exactly two
-            copies AND half its width has to land on a tile edge. With `gap`
-            alone the trailing gap is missing, making the halfway point fall
-            half a gap short — invisible while the tiles were blank, obvious now
-            that they carry different words. pr-[7vw] supplies that last gap. */}
         <ul
           data-marquee-track
           className="flex w-max items-center gap-[7vw] pr-[7vw] motion-reduce:gap-8 motion-reduce:pr-0"
@@ -110,7 +105,7 @@ export function Footer() {
             <li
               key={i}
               aria-hidden="true"
-              className="grid h-[5.5rem] w-[7.5rem] shrink-0 place-items-center border border-hairline bg-white px-2 text-center text-[0.8125rem] leading-[1.2] font-medium text-red"
+              className="grid h-[5.5rem] w-[7.5rem] shrink-0 place-items-center border border-hairline bg-surface px-2 text-center text-[0.8125rem] leading-[1.2] font-medium text-red"
             >
               {name}
             </li>

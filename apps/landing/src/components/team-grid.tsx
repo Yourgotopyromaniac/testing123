@@ -114,8 +114,9 @@ export function TeamGrid() {
                   width={880}
                   height={1022}
                   draggable={false}
+                  data-portrait
                   sizes="(max-width: 768px) 50vw, 19vw"
-                  className="absolute inset-x-0 bottom-0 h-[72%] w-full object-cover object-top grayscale"
+                  className="absolute inset-x-0 bottom-0 h-[72%] w-full object-cover object-top"
                 />
               )}
             </a>

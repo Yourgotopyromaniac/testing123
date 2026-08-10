@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 const LINKS = ["How it works", "Concepts", "Stack", "Contact"];
 
@@ -117,6 +118,13 @@ export function Nav() {
           <span className="hidden items-center px-7 text-[0.8125rem] text-ink-muted lg:flex">
             EN
           </span>
+          <span
+            aria-hidden="true"
+            className="hidden w-px shrink-0 bg-hairline lg:block"
+          />
+          <div className="flex items-center px-4 lg:px-5">
+            <ThemeSwitch />
+          </div>
           <a
             href="/app"
             data-cursor="link"

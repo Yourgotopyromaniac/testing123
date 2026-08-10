@@ -38,7 +38,7 @@ export default function AppPage() {
                 onChange={(e) => setCode(e.target.value)}
                 spellCheck={false}
                 rows={16}
-                className="mt-2 w-full resize-y border border-hairline bg-white p-4 font-mono text-[0.8125rem] leading-[1.6] focus:border-ink focus:outline-none"
+                className="mt-2 w-full resize-y border border-hairline bg-surface p-4 font-mono text-[0.8125rem] leading-[1.6] focus:border-ink focus:outline-none"
               />
               <div className="mt-2 flex items-center justify-between gap-4">
                 <span className="text-[0.75rem] text-ink-muted">
@@ -71,8 +71,8 @@ export default function AppPage() {
                 value={prediction}
                 onChange={(e) => setPrediction(e.target.value)}
                 rows={4}
-                placeholder="Commit to a list before you see ours — the gap is the lesson."
-                className="mt-2 w-full resize-y border border-hairline bg-white p-4 text-[0.875rem] leading-[1.6] placeholder:text-ink-muted focus:border-ink focus:outline-none"
+                placeholder="What would you test"
+                className="mt-2 w-full resize-y border border-hairline bg-surface p-4 text-[0.875rem] leading-[1.6] placeholder:text-ink-muted focus:border-ink focus:outline-none"
               />
             </div>
 
@@ -92,7 +92,7 @@ export default function AppPage() {
         ) : (
           <>
             {prediction.trim() && (
-              <div className="mt-8 border border-hairline bg-white p-5">
+              <div className="mt-8 border border-hairline bg-surface p-5">
                 <p className="text-[0.75rem] tracking-[0.06em] text-ink-muted uppercase">
                   Your prediction
                 </p>
