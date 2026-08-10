@@ -26,6 +26,7 @@ export default function Home() {
 
       <section
         data-panel
+        id="how-it-works"
         className="relative z-10 grid h-dvh place-items-center"
       >
         <GhostHeadline

@@ -92,7 +92,7 @@ export function StrategyPanels() {
       const q = gsap.utils.selector(root);
 
       gsap.matchMedia().add(
-        "(prefers-reduced-motion: no-preference) and (min-width: 768px)",
+        "(prefers-reduced-motion: no-preference)",
         () => {
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -184,8 +184,6 @@ export function StrategyPanels() {
               );
             });
           });
-          // Shrink faster than the morph so in-between geometry is never
-          // seen large.
           tl.to(
             q("[data-glyph-group]"),
             { scale: SWARM_SCALE, duration: 0.1, ease: "power1.out" },
@@ -236,14 +234,14 @@ export function StrategyPanels() {
     >
       <h2
         data-display={p.key}
-        className="absolute top-[24%] left-[25.5vw] text-[clamp(2.5rem,10.4vw,13rem)] leading-[0.92] font-medium tracking-[-0.03em]"
+        className="absolute top-[20%] left-[5vw] text-[clamp(2.4rem,13.5vw,4.5rem)] leading-[0.92] font-medium tracking-[-0.03em] md:top-[24%] md:left-[25.5vw] md:text-[clamp(2.5rem,10.4vw,13rem)]"
         style={{ color: DISPLAY_INK }}
       >
         <span className="block">{p.display[0]}</span>
         <span className="block">{p.display[1]}</span>
       </h2>
 
-      <div className="pointer-events-auto absolute bottom-[9%] left-[3vw] max-w-[22ch] text-[0.8125rem] leading-[1.55]">
+      <div className="pointer-events-auto absolute bottom-[7%] left-[5vw] max-w-[19ch] text-[0.75rem] leading-[1.5] md:bottom-[9%] md:left-[3vw] md:max-w-[22ch] md:text-[0.8125rem] md:leading-[1.55]">
         <p>{p.body}</p>
         <a
           href="#how-it-works"
@@ -254,12 +252,13 @@ export function StrategyPanels() {
         </a>
       </div>
 
-      <dl className="absolute right-[3vw] bottom-[9%] w-[13rem] text-right text-[0.75rem]">
+      <dl className="absolute right-[5vw] bottom-[7%] w-[8.5rem] text-right text-[0.625rem] md:right-[3vw] md:bottom-[9%] md:w-[13rem] md:text-[0.75rem]">
         {p.stats.map((s) => (
-          <div key={s.label} className="border-t border-hairline py-3 last:pb-0">
-            <dt className="tracking-[0.06em] text-ink uppercase">
-              {s.label}
-            </dt>
+          <div
+            key={s.label}
+            className="border-t border-hairline py-2 last:pb-0 md:py-3"
+          >
+            <dt className="tracking-[0.06em] text-ink uppercase">{s.label}</dt>
             <dd className="mt-1">{s.value}</dd>
           </div>
         ))}
@@ -289,7 +288,7 @@ export function StrategyPanels() {
 
         <nav
           aria-label="Strategies"
-          className="absolute top-[12%] left-[3vw] z-40 flex flex-col gap-2 text-[0.8125rem]"
+          className="absolute inset-x-0 top-[12%] z-40 flex flex-wrap justify-center gap-x-4 gap-y-1 px-[5vw] text-[0.6875rem] md:inset-x-auto md:left-[3vw] md:flex-col md:justify-start md:gap-2 md:px-0 md:text-[0.8125rem]"
         >
           {PANELS.map((p, i) => (
             <span

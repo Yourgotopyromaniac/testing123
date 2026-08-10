@@ -30,7 +30,7 @@ export function GlyphLayer() {
       <svg
         data-glyph-svg
         viewBox="0 0 160 160"
-        className="h-[min(78vh,44vw)] w-[min(78vh,44vw)] overflow-visible"
+        className="h-[min(48vh,68vw)] w-[min(48vh,68vw)] overflow-visible md:h-[min(78vh,44vw)] md:w-[min(78vh,44vw)]"
       >
         <g data-glyph-group style={{ transformOrigin: "80px 80px" }}>
           {GLYPH_ACTORS.map((i) => (

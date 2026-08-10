@@ -7,13 +7,8 @@ import { gsap } from "@/lib/gsap";
 import { GhostHeadline } from "@/components/ghost-headline";
 import { LIBRARIES as CARDS } from "@/lib/libraries";
 
-const RADIUS = "46vw";
-const SPACING = 21.5;
 const SWEEP = 90;
-const ZONE_H = "112dvh";
-const CROWN = "47%";
-const CAPTION_TOP = "62%";
-const COPY_TOP = "83%";
+const WHEEL = Array.from({ length: 16 }, (_, i) => CARDS[i % CARDS.length]);
 
 const DOTS = [
   { x: 46.8, y: 58.4, label: "London" },
@@ -34,7 +29,7 @@ export function Carousel() {
       const q = gsap.utils.selector(root);
 
       gsap.matchMedia().add(
-        "(prefers-reduced-motion: no-preference) and (min-width: 768px)",
+        "(prefers-reduced-motion: no-preference)",
         () => {
         gsap.fromTo(
           q("[data-wheel]"),
@@ -111,14 +106,12 @@ export function Carousel() {
       data-carousel
       id="stack"
       className="relative z-10"
-      style={{ "--card-w": "max(10vw, 96px)" } as React.CSSProperties}
     >
 
       <div
         data-wheel-zone
         data-cursor="drag"
-        className="relative overflow-x-clip motion-reduce:h-auto motion-reduce:py-24"
-        style={{ height: ZONE_H }}
+        className="relative h-[var(--zone-h)] overflow-x-clip motion-reduce:h-auto motion-reduce:py-24"
       >
         <div
           data-carousel-headline
@@ -128,35 +121,40 @@ export function Carousel() {
             kicker="Our stack"
             text="Know what to test before you see a line of code"
             accent="what to test"
-            className="mx-auto max-w-4xl text-center text-[clamp(2rem,3.98vw,5rem)] leading-[1.1] font-medium tracking-tight"
+            className="mx-auto max-w-4xl text-center text-[1.6rem] leading-[1.15] font-medium tracking-tight md:text-[clamp(2rem,3.98vw,5rem)] md:leading-[1.1]"
           />
         </div>
         <div
           data-wheel-mask
-          className="absolute inset-0 [mask-repeat:no-repeat] [mask-size:100%_100%] [mask-image:radial-gradient(62%_125%_at_50%_42%,#000_38%,rgba(0,0,0,0.5)_70%,transparent_97%)]"
+          className="absolute inset-0 [mask-image:var(--wheel-mask)] [mask-repeat:no-repeat] [mask-size:100%_100%]"
         >
           <div
             data-wheel
             className="absolute left-1/2 h-0 w-0"
             style={{
-              top: `calc(${CROWN} + ${RADIUS})`,
+              top: "calc(var(--crown) + var(--wheel-r))",
               transform: `rotate(${SWEEP / 2}deg)`,
             }}
           >
-            {CARDS.map((label, i) => (
+            {WHEEL.map((label, i) => (
               <div
-                key={label}
+                key={`${label}-${i}`}
                 data-card
                 className="absolute w-[var(--card-w)]"
-                style={{
-                  marginLeft: "calc(var(--card-w) / -2)",
-                  marginTop: "calc(var(--card-w) * 1.08 / -2)",
-                  transform: `rotate(${(i - (CARDS.length - 1) / 2) * SPACING}deg) translateY(-${RADIUS}) rotate(${tilt(i)}deg)`,
-                  transformOrigin: "50% 50%",
-                }}
+                style={
+                  {
+                    marginLeft: "calc(var(--card-w) / -2)",
+                    marginTop: "calc(var(--card-w) * 1.08 / -2)",
+                    "--slot": i - (WHEEL.length - 1) / 2,
+                    transform:
+                      "rotate(calc(var(--slot) * var(--card-step))) translateY(calc(-1 * var(--wheel-r))) rotate(var(--tilt))",
+                    "--tilt": `${tilt(i)}deg`,
+                    transformOrigin: "50% 50%",
+                  } as React.CSSProperties
+                }
               >
-                <div className="grid aspect-[1/1.08] w-full place-items-center border border-hairline bg-surface px-[8%]">
-                  <span className="text-center text-[clamp(0.7rem,1.05vw,1.1rem)] leading-[1.15] uppercase font-medium text-red">
+                <div className="grid aspect-[1/1.08] w-full place-items-center border border-hairline bg-surface px-[6%] md:px-[8%]">
+                  <span className="text-center text-[0.5625rem] leading-[1.15] font-medium text-red uppercase md:text-[clamp(0.7rem,1.05vw,1.1rem)]">
                     {label}
                   </span>
                 </div>
@@ -172,8 +170,7 @@ export function Carousel() {
         </div>
         <div
           data-wheel-caption
-          className="absolute inset-x-0 z-20 text-center text-[clamp(1.05rem,1.59vw,1.75rem)] text-ink/70"
-          style={{ top: CAPTION_TOP }}
+          className="absolute inset-x-0 top-[var(--caption-top)] z-20 text-center text-[clamp(1.05rem,1.59vw,1.75rem)] text-ink/70"
         >
           {CARDS.map((label, i) => (
             <span
@@ -188,30 +185,37 @@ export function Carousel() {
         </div>
         <p
           data-map-copy
-          className="absolute inset-x-0 z-20 mx-auto max-w-[36ch] px-6 text-center text-[clamp(1rem,1.37vw,1.5rem)] leading-[1.5]"
-          style={{ top: COPY_TOP }}
+          className="absolute inset-x-0 top-[var(--copy-top)] z-20 mx-auto max-w-[36ch] px-6 text-center text-[clamp(1rem,1.37vw,1.5rem)] leading-[1.5]"
         >
           Switch syntax across multiple testing frameworks.
         </p>
       </div>
-      <div className="relative pb-[14vh]">
-        <div data-map className="relative mx-auto w-full max-w-[1100px] px-6">
-          <Image
-            src="/map/europe.webp"
-            alt="Map of Europe"
-            width={2000}
-            height={933}
-            className="h-auto w-full"
-          />
-          {DOTS.map((d) => (
-            <span
-              key={d.label}
-              data-dot
-              title={d.label}
-              className="absolute block h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-red"
-              style={{ left: `${d.x}%`, top: `${d.y}%` }}
+      <div className="relative overflow-x-clip pb-[10vh] md:pb-[14vh]">
+        <div className="mx-auto w-full max-w-[1100px] md:px-6">
+          {/* Wider than the column it sits in on small screens, so the map reads
+              at map scale rather than as a thumbnail. data-map wraps the image
+              alone, so the pins stay registered to it at every width. */}
+          <div
+            data-map
+            className="relative left-1/2 w-[185%] -translate-x-1/2 md:left-auto md:w-full md:translate-x-0"
+          >
+            <Image
+              src="/map/europe.webp"
+              alt="Map of Europe"
+              width={2000}
+              height={933}
+              className="h-auto w-full"
             />
-          ))}
+            {DOTS.map((d) => (
+              <span
+                key={d.label}
+                data-dot
+                title={d.label}
+                className="absolute block h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-red"
+                style={{ left: `${d.x}%`, top: `${d.y}%` }}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>

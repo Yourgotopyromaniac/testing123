@@ -32,7 +32,7 @@ const RIGHT_STATS: Stat[] = [
 
 function StatCard({ value, label }: Stat) {
   return (
-    <article className="flex h-[var(--card-h)] flex-col justify-between border border-hairline bg-surface p-[1.6rem] motion-reduce:h-auto motion-reduce:min-h-64 max-md:h-auto max-md:min-h-52 max-md:p-5">
+    <article className="flex h-[var(--card-h)] flex-col justify-between border border-hairline bg-surface p-[1.6rem] motion-reduce:h-auto motion-reduce:min-h-64 max-md:h-auto max-md:min-h-[var(--card-min-h)] max-md:p-5">
       <span className="font-serif text-[clamp(1.75rem,4.2vw,5.5rem)] leading-[0.9] text-red">
         {value}
       </span>
@@ -99,6 +99,8 @@ export function StatsColumns() {
           "--card-h": `${CARD_H}vh`,
           "--card-gap": `${GAP}vh`,
           "--section-h": `${SECTION_VH}vh`,
+          "--card-min-h": "13rem",
+          "--col-offset": `calc(var(--card-min-h) * ${(RIGHT_START - LEFT_START) / CARD_H})`,
         } as React.CSSProperties
       }
     >
@@ -121,7 +123,7 @@ export function StatsColumns() {
           </div>
 
           <div className="relative h-full motion-reduce:h-auto max-md:h-auto">
-            <div className="absolute inset-x-0 top-0 flex gap-0 motion-reduce:static max-md:static max-md:px-6">
+            <div className="absolute inset-x-0 top-0 flex gap-0 motion-reduce:static max-md:static">
               <div
                 data-col="left"
                 className="flex w-[20vw] flex-col gap-[var(--card-gap)] motion-reduce:gap-6 max-md:w-1/2"
@@ -132,7 +134,7 @@ export function StatsColumns() {
               </div>
               <div
                 data-col="right"
-                className="flex w-[20vw] flex-col gap-[var(--card-gap)] motion-reduce:gap-6 max-md:w-1/2"
+                className="flex w-[20vw] flex-col gap-[var(--card-gap)] motion-reduce:mt-0 motion-reduce:gap-6 max-md:mt-[var(--col-offset)] max-md:w-1/2"
               >
                 {RIGHT_STATS.map((s) => (
                   <StatCard key={s.label} {...s} />

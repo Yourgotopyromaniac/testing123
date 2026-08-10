@@ -99,11 +99,11 @@ export function TeamGrid() {
               className="group relative block aspect-[0.62] w-[24vw] min-w-[190px] shrink-0 overflow-hidden bg-concrete/45 motion-reduce:w-[calc(25%-1.2rem)] motion-reduce:min-w-0"
               onDragStart={(e) => e.preventDefault()}
             >
-              <span className="pointer-events-none absolute inset-x-0 top-[13%] z-10 px-3 text-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                <span className="block text-[0.8125rem] text-ink-muted">
+              <span className="pointer-events-none absolute inset-x-0 top-[7%] z-10 px-3 text-center md:opacity-0 md:transition-opacity md:duration-300 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
+                <span className="block text-[0.625rem] leading-tight text-ink-muted">
                   {m.role}
                 </span>
-                <span className="mt-1 block text-[clamp(0.95rem,1.15vw,1.15rem)] text-ink">
+                <span className="mt-0.5 block text-[0.8125rem] leading-tight text-ink">
                   {m.name}
                 </span>
               </span>
