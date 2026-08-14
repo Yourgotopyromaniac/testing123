@@ -43,7 +43,7 @@ const PANELS: Panel[] = [
     silhouette: "/strategy/dandelion.webp",
     band: "var(--concrete)",
     stats: [
-      { label: "Cases per component", value: "6 – 20" },
+      { label: "Cases per component", value: "3 – 20" },
       { label: "Reveal", value: "On your call" },
       { label: "Scoring", value: "Per case" },
     ],

@@ -17,15 +17,32 @@ export type Library = {
   name: string;
   /** Does v1 actually generate test code for this? */
   v1: boolean;
+  /**
+   * `runner` entries are the ones the app offers as an output target. The app's
+   * picker derives from this list rather than keeping its own, so what the site
+   * advertises and what the generator can produce cannot drift apart.
+   */
+  role: "runner" | "dom" | "e2e";
+  /**
+   * Present on runners only: the value sent to the API. Structurally identical
+   * to `Runner` in lib/ai/schema.ts, kept as a literal here so this list has no
+   * dependency on the AI layer.
+   */
+  id?: "vitest" | "jest";
 };
 
 export const LIBRARIES: Library[] = [
-  { name: "Vitest", v1: true },
-  { name: "Jest", v1: true },
-  { name: "Testing Library", v1: true },
-  { name: "Playwright", v1: false },
-  { name: "Cypress", v1: false },
+  { name: "Vitest", v1: true, role: "runner", id: "vitest" },
+  { name: "Jest", v1: true, role: "runner", id: "jest" },
+  { name: "Testing Library", v1: true, role: "dom" },
+  { name: "Playwright", v1: false, role: "e2e" },
+  { name: "Cypress", v1: false, role: "e2e" },
 ];
+
+/** The output targets offered in the app. Vitest and Jest, in that order. */
+export const RUNNER_CHOICES = LIBRARIES.flatMap((l) =>
+  l.v1 && l.role === "runner" && l.id ? [{ id: l.id, name: l.name }] : [],
+);
 
 /** Display name, asterisked when the tool is named but not yet generated for. */
 export function libLabel(lib: Library) {
