@@ -123,12 +123,14 @@ export default function PreviewPage() {
         </div>
 
         <h1 className="mt-2 text-[clamp(1.5rem,2.4vw,2rem)] font-medium tracking-tight">
-          Loading states
+          Design system
         </h1>
         <p className="mt-3 max-w-[62ch] text-[0.875rem] leading-[1.6] text-ink/75">
-          Every transient state, on fixtures and a simulated {DELAY_MS / 1000}s
-          delay. No API calls. Use the theme switch in the header to check both
-          palettes, and your OS reduced-motion setting to check the static
+          The pieces the app is built from and every state they reach — loaders,
+          skeletons, syntax colours, buttons and toasts. Rendered from fixtures
+          on a simulated {DELAY_MS / 1000}s delay, so nothing here spends a
+          generation. Switch theme in the header to check both palettes, and
+          turn on your system&rsquo;s reduced-motion setting to check the static
           fallbacks.
         </p>
 
