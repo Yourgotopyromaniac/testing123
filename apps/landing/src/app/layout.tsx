@@ -35,10 +35,50 @@ const fragmentSerif = localFont({
   fallback: ["ui-serif", "Georgia", "serif"],
 });
 
+const TITLE = "Testing123 — learn what to test";
+const DESCRIPTION =
+  "Paste a component, get the test cases you should write and why and reveal code when you choose.";
+
+/**
+ * Absolute base for Open Graph and Twitter URLs — relative paths are ignored by
+ * every scraper, so `metadataBase` is what turns /meta.png into a real link.
+ *
+ * VERCEL_PROJECT_PRODUCTION_URL is the stable production domain rather than
+ * VERCEL_URL, which is per-deployment and would point previews at themselves.
+ * Set NEXT_PUBLIC_SITE_URL to override once there is a custom domain.
+ */
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  title: "Testing123 — learn what to test",
-  description:
-    "Paste a component, get the test cases you should write and why and reveal code when you choose.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Testing123",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/",
+    locale: "en_GB",
+    images: [
+      {
+        url: "/meta.png",
+        width: 1898,
+        height: 1080,
+        alt: "Testing123 — the Switch Libraries panel: 'Learn to Test' set over a red angular glyph and a dried-flower silhouette, with the supported runners listed alongside.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/meta.png"],
+  },
 };
 
 export const viewport: Viewport = {

@@ -15,7 +15,19 @@ export function Hero() {
       const q = gsap.utils.selector(root);
       const landscape = q("[data-landscape]");
 
-      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+      const mm = gsap.matchMedia();
+
+      const drift = (sel: string, vars: gsap.TweenVars) =>
+        gsap.to(q(sel), {
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+          ...vars,
+        });
+
+      // Entrance, cloud ambience and the fade-out. Every width — on a phone
+      // this is the whole hero.
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.set(landscape, { autoAlpha: 0, scale: 1.08 });
         gsap.set(q("[data-line-inner]"), { yPercent: 108, y: 0 });
         // No gsap.set for the headline: its from-state is the CSS above, and
@@ -45,30 +57,7 @@ export function Hero() {
             0.55,
           )
           .to(q("[data-fade-in]"), { autoAlpha: 1, duration: 0.7 }, 1.05);
-        const drift = (sel: string, vars: gsap.TweenVars) =>
-          gsap.to(q(sel), {
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1,
-            ...vars,
-          });
 
-        drift("[data-layer-front]", {
-          scale: 1.035,
-          transformOrigin: "50% 100%",
-          duration: 10,
-        });
-        drift("[data-layer-mid]", {
-          scale: 1.03,
-          xPercent: -1.2,
-          transformOrigin: "50% 100%",
-          duration: 13,
-        });
-        drift("[data-layer-bg]", {
-          scale: 1.02,
-          transformOrigin: "50% 100%",
-          duration: 16,
-        });
         drift("[data-cloud='a']", {
           xPercent: 21,
           y: -17,
@@ -89,16 +78,61 @@ export function Hero() {
           duration: 6.5,
           delay: 0.6,
         });
+        // Percentage ends are resolved against the viewport by ScrollTrigger
+        // itself. Doing the same arithmetic in a function-based end means
+        // reading window.innerHeight on every refresh — which on a phone fires
+        // each time the URL bar shows or hides.
         gsap.to(q("[data-scroll-hint]"), {
           autoAlpha: 0,
           ease: "none",
           scrollTrigger: {
             trigger: root.current,
             start: "top top",
-            end: () => `+=${window.innerHeight * 0.12}`,
+            end: "+=12%",
             scrub: true,
           },
         });
+
+        return () => {
+          gsap.set(
+            [
+              landscape,
+              q("[data-line-inner]"),
+              q("[data-head-line]"),
+              q("[data-fade-in]"),
+            ],
+            { clearProps: "all" },
+          );
+        };
+      });
+
+      // Parallax and the heavy mountain-layer drifts: pointer-precision widths
+      // only.
+      //
+      // On a phone the address bar collapsing on scroll fires a resize, which
+      // refreshes ScrollTrigger, which re-measures a scrub anchored to a dvh
+      // element — and the landscape jumps mid-gesture. Desktop emulators never
+      // show it because they have no address bar to collapse. Continuously
+      // scaling three full-bleed images is also the most expensive thing on the
+      // page, and phones are where that costs the most.
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
+        drift("[data-layer-front]", {
+          scale: 1.035,
+          transformOrigin: "50% 100%",
+          duration: 10,
+        });
+        drift("[data-layer-mid]", {
+          scale: 1.03,
+          xPercent: -1.2,
+          transformOrigin: "50% 100%",
+          duration: 13,
+        });
+        drift("[data-layer-bg]", {
+          scale: 1.02,
+          transformOrigin: "50% 100%",
+          duration: 16,
+        });
+
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: root.current,
@@ -113,20 +147,34 @@ export function Hero() {
           .to(q("[data-layer-bg]"), { yPercent: 7 }, 0)
           .to(q("[data-layer-mid]"), { yPercent: 3 }, 0)
           .to(q("[data-cloud='b'],[data-cloud='c']"), { yPercent: -7 }, 0)
+          // Fires late because the parallax is still carrying the landscape
+          // down the page at this point — it is trailing past the next section,
+          // not sitting in the hero.
           .to(q("[data-landscape-fade]"), { opacity: 0, duration: 0.45 }, 0.5);
-
-        return () => {
-          gsap.set(
-            [
-              landscape,
-              q("[data-line-inner]"),
-              q("[data-head-line]"),
-              q("[data-fade-in]"),
-            ],
-            { clearProps: "all" },
-          );
-        };
       });
+
+      // The same fade, retimed for phones.
+      //
+      // Without the parallax the landscape no longer follows you down the page,
+      // so the desktop timing would run entirely after the hero had scrolled
+      // out of sight — a fade nobody can see. Here it plays across the hero's
+      // own exit instead, so the landscape dissolves as it leaves rather than
+      // simply sliding away.
+      mm.add(
+        "(prefers-reduced-motion: no-preference) and (max-width: 767px)",
+        () => {
+          gsap.to(q("[data-landscape-fade]"), {
+            opacity: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: root.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+        },
+      );
     },
     { scope: root },
   );
