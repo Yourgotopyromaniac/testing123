@@ -5,15 +5,13 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, Draggable } from "@/lib/gsap";
 import { GhostHeadline } from "@/components/ghost-headline";
+import { CONTACT, EXTERNAL } from "@/lib/contact";
 
 type Member = {
   name: string;
   role: string;
   src: string;
-  /**
-   * Profile to open. Omitted for the placeholder people, who fall back to the
-   * contact anchor rather than pointing somewhere that does not exist.
-   */
+  /** Overrides the default profile. Unused while the team is one person. */
   href?: string;
 };
 
@@ -22,7 +20,6 @@ const MEMBERS: Member[] = [
     name: "Awoyemi Abiola",
     role: "Frontend Engineer",
     src: "/team/member-1.webp",
-    href: "https://www.linkedin.com/in/abiola-awoyemi-a908b51aa/",
   },
   { name: "Mabiola Mawoyemi", role: "Design Lead", src: "/team/member-2.webp" },
   { name: "Morden Ted", role: "AI Engineer", src: "/team/member-3.webp" },
@@ -105,10 +102,8 @@ export function TeamGrid() {
           {MEMBERS.map((m) => (
             <a
               key={m.name}
-              href={m.href ?? "#contact"}
-              {...(m.href
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
+              href={m.href ?? CONTACT.linkedin}
+              {...EXTERNAL}
               data-cursor="linkedin"
               data-cursor-label="LinkedIn"
               className="group relative block aspect-[0.62] w-[24vw] min-w-[190px] shrink-0 overflow-hidden bg-concrete/45 motion-reduce:w-[calc(25%-1.2rem)] motion-reduce:min-w-0"

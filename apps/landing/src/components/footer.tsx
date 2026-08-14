@@ -5,6 +5,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { GhostHeadline } from "@/components/ghost-headline";
 import { LIBRARIES, libLabel } from "@/lib/libraries";
+import { CONTACT, EXTERNAL } from "@/lib/contact";
 
 const LEGAL = ["Legal notice", "Privacy policy", "Cookies policy"];
 const IDLE_SPEED = 0.35;
@@ -80,7 +81,7 @@ export function Footer() {
       />
       <div className="mt-[5.5rem] text-center">
         <a
-          href="mailto:awoyemiabiola41@gmail.com"
+          href={`mailto:${CONTACT.email}`}
           data-cursor="link"
           className="link-underline text-[clamp(0.95rem,1.15vw,1.15rem)]"
         >
@@ -111,20 +112,19 @@ export function Footer() {
       {/* Resolves every asterisk on the page — the runners in the marquee and
           arc above, and the frameworks in the strategy panels far higher up. */}
       <p className="mx-auto mt-6 max-w-[52ch] px-6 text-center text-[0.75rem] leading-[1.6] text-ink-muted">
-        <span aria-hidden="true">*</span> Coming soon. This build generates cases
-        for <span className="text-ink">Vitest</span> and{" "}
+        <span aria-hidden="true">*</span> Coming soon. This build generates
+        cases for <span className="text-ink">Vitest</span> and{" "}
         <span className="text-ink">Jest</span>, both with{" "}
-        <span className="text-ink">Testing Library</span>, from React components,
-        hooks, and plain functions in TypeScript or JavaScript. End-to-end
-        runners and other frameworks are named here because they are on the way,
-        not because they work yet.
+        <span className="text-ink">Testing Library</span>, from React
+        components, hooks, and plain functions in TypeScript or JavaScript.
+        End-to-end runners and other frameworks are named here because they are
+        on the way, not because they work yet.
       </p>
 
       <div className="mt-[7vh] flex items-center justify-center gap-3">
         <a
-          href="https://www.linkedin.com/in/abiola-awoyemi-a908b51aa/"
-          target="_blank"
-          rel="noopener noreferrer"
+          href={CONTACT.linkedin}
+          {...EXTERNAL}
           data-cursor="link"
           aria-label="LinkedIn"
           className="grid size-11 place-items-center rounded-full border border-hairline transition-colors hover:border-ink"
@@ -138,7 +138,7 @@ export function Footer() {
           </svg>
         </a>
         <a
-          href="mailto:awoyemiabiola41@gmail.com"
+          href={`mailto:${CONTACT.email}`}
           data-cursor="link"
           aria-label="Email"
           className="grid size-11 place-items-center rounded-full border border-hairline transition-colors hover:border-ink"
@@ -161,7 +161,7 @@ export function Footer() {
           {LEGAL.map((item) => (
             <li key={item}>
               <a
-                href="#contact"
+                href={`mailto:${CONTACT.email}`}
                 data-cursor="link"
                 className="nav-link text-ink"
               >
