@@ -244,6 +244,10 @@ export default function AppPage() {
       "success",
       `${stem}.notes.md downloaded`,
       `All ${cases.length} cases with their reasoning.`,
+      {
+        href: "https://better-markdown-lyart.vercel.app/",
+        label: "View it in Better Markdown",
+      },
     );
   }
 

@@ -91,7 +91,7 @@ export function StrategyPanels() {
       const q = gsap.utils.selector(root);
 
       gsap.matchMedia().add(
-        "(prefers-reduced-motion: no-preference) and (min-width: 768px)",
+        "(prefers-reduced-motion: no-preference)",
         () => {
         const poly = (i: number) => q(`[data-glyph-poly='${i}']`);
         const disc = q("[data-glyph-disc]");

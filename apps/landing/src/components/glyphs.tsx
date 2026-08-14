@@ -96,7 +96,7 @@ export function GlyphLayer() {
       <svg
         data-glyph-svg
         viewBox="0 0 160 160"
-        className="h-[min(78vh,44vw)] w-[min(78vh,44vw)] overflow-visible"
+        className="h-[min(62vh,78vw)] w-[min(62vh,78vw)] overflow-visible md:h-[min(78vh,44vw)] md:w-[min(78vh,44vw)]"
       >
         <g data-glyph-group style={{ transformOrigin: "80px 80px" }}>
           <polygon data-glyph-poly="0" points={GLYPH.slabTop} fill="var(--red)" />

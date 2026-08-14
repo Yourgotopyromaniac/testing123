@@ -21,6 +21,8 @@ export type Toast = {
   tone: ToastTone;
   title: string;
   body?: string;
+  /** Optional trailing link, e.g. a suggested next step for the file. */
+  link?: { href: string; label: string };
 };
 
 const LIFETIME_MS: Record<ToastTone, number | null> = {
@@ -51,17 +53,27 @@ export function useToasts() {
     setToasts((list) => list.filter((t) => t.id !== id));
   }, []);
 
-  const push = useCallback((tone: ToastTone, title: string, body?: string) => {
-    setToasts((list) => {
-      // Replacing an identical live toast avoids stacking duplicates when the
-      // same action is retried — common with a rate limit.
-      const deduped = list.filter((t) => !(t.title === title && t.tone === tone));
-      return [
-        ...deduped.slice(-(MAX_VISIBLE - 1)),
-        { id: nextId.current++, tone, title, body },
-      ];
-    });
-  }, []);
+  const push = useCallback(
+    (
+      tone: ToastTone,
+      title: string,
+      body?: string,
+      link?: Toast["link"],
+    ) => {
+      setToasts((list) => {
+        // Replacing an identical live toast avoids stacking duplicates when
+        // the same action is retried — common with a rate limit.
+        const deduped = list.filter(
+          (t) => !(t.title === title && t.tone === tone),
+        );
+        return [
+          ...deduped.slice(-(MAX_VISIBLE - 1)),
+          { id: nextId.current++, tone, title, body, link },
+        ];
+      });
+    },
+    [],
+  );
 
   const clear = useCallback(() => setToasts([]), []);
 
@@ -99,6 +111,17 @@ function ToastItem({
           <p className="mt-1 text-[0.8125rem] leading-[1.5] text-ink-muted">
             {toast.body}
           </p>
+        )}
+        {toast.link && (
+          <a
+            href={toast.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="link"
+            className="link-underline mt-2 inline-block text-[0.8125rem]"
+          >
+            {toast.link.label}
+          </a>
         )}
       </div>
       <button

@@ -1,21 +1,3 @@
-/**
- * System prompts and user-turn builders.
- *
- * The generation prompt is the product. Most of it exists to stop one specific
- * failure mode: an LLM asked for tests will happily produce tests that pass
- * without guarding anything — mocking the child component it was supposed to
- * verify, asserting that a spy fired rather than what it fired with, snapshotting
- * output instead of judging it. Those tests look like coverage and are worse than
- * none, because they report safety that isn't there.
- *
- * The prompt states the rules; `catches` and `mocks` in the schema are what make
- * breaking them expensive. Neither works alone.
- *
- * Rules are written as "positive rule → the failure it prevents". A wall of
- * prohibitions reads as a menu, and naming a bad pattern without naming the good
- * one tends to anchor toward it.
- */
-
 import type { Runner, TestCase } from "./schema";
 
 const RUNNER_NOTES: Record<Runner, string> = {
