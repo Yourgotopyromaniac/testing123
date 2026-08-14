@@ -80,7 +80,7 @@ export function Footer() {
       />
       <div className="mt-[5.5rem] text-center">
         <a
-          href="mailto:hello@testing123.dev"
+          href="mailto:awoyemiabiola41@gmail.com"
           data-cursor="link"
           className="link-underline text-[clamp(0.95rem,1.15vw,1.15rem)]"
         >
@@ -122,7 +122,9 @@ export function Footer() {
 
       <div className="mt-[7vh] flex items-center justify-center gap-3">
         <a
-          href="#contact"
+          href="https://www.linkedin.com/in/abiola-awoyemi-a908b51aa/"
+          target="_blank"
+          rel="noopener noreferrer"
           data-cursor="link"
           aria-label="LinkedIn"
           className="grid size-11 place-items-center rounded-full border border-hairline transition-colors hover:border-ink"
@@ -136,7 +138,7 @@ export function Footer() {
           </svg>
         </a>
         <a
-          href="mailto:hello@testing123.dev"
+          href="mailto:awoyemiabiola41@gmail.com"
           data-cursor="link"
           aria-label="Email"
           className="grid size-11 place-items-center rounded-full border border-hairline transition-colors hover:border-ink"

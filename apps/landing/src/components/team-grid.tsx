@@ -6,11 +6,23 @@ import { useGSAP } from "@gsap/react";
 import { gsap, Draggable } from "@/lib/gsap";
 import { GhostHeadline } from "@/components/ghost-headline";
 
-const MEMBERS = [
+type Member = {
+  name: string;
+  role: string;
+  src: string;
+  /**
+   * Profile to open. Omitted for the placeholder people, who fall back to the
+   * contact anchor rather than pointing somewhere that does not exist.
+   */
+  href?: string;
+};
+
+const MEMBERS: Member[] = [
   {
     name: "Awoyemi Abiola",
     role: "Frontend Engineer",
     src: "/team/member-1.webp",
+    href: "https://www.linkedin.com/in/abiola-awoyemi-a908b51aa/",
   },
   { name: "Mabiola Mawoyemi", role: "Design Lead", src: "/team/member-2.webp" },
   { name: "Morden Ted", role: "AI Engineer", src: "/team/member-3.webp" },
@@ -93,17 +105,24 @@ export function TeamGrid() {
           {MEMBERS.map((m) => (
             <a
               key={m.name}
-              href="#contact"
+              href={m.href ?? "#contact"}
+              {...(m.href
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
               data-cursor="linkedin"
               data-cursor-label="LinkedIn"
               className="group relative block aspect-[0.62] w-[24vw] min-w-[190px] shrink-0 overflow-hidden bg-concrete/45 motion-reduce:w-[calc(25%-1.2rem)] motion-reduce:min-w-0"
               onDragStart={(e) => e.preventDefault()}
             >
-              <span className="pointer-events-none absolute inset-x-0 top-[7%] z-10 px-3 text-center md:opacity-0 md:transition-opacity md:duration-300 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
-                <span className="block text-[0.625rem] leading-tight text-ink-muted">
+              {/* The small type and high placement are the mobile treatment,
+                  where the card is barely wider than its own portrait. From md
+                  up this returns to the reference proportions: type that scales
+                  with the card's own vw width, sat lower in the frame. */}
+              <span className="pointer-events-none absolute inset-x-0 top-[7%] z-10 px-3 text-center md:top-[13%] md:opacity-0 md:transition-opacity md:duration-300 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
+                <span className="block text-[0.625rem] leading-tight text-ink-muted md:text-[clamp(0.8125rem,0.9vw,1.0625rem)]">
                   {m.role}
                 </span>
-                <span className="mt-0.5 block text-[0.8125rem] leading-tight text-ink">
+                <span className="mt-0.5 block text-[0.8125rem] leading-tight text-ink md:mt-1 md:text-[clamp(0.95rem,1.15vw,1.5rem)]">
                   {m.name}
                 </span>
               </span>
