@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { GhostHeadline } from "@/components/ghost-headline";
-import { LIBRARIES } from "@/lib/libraries";
+import { LIBRARIES, libLabel } from "@/lib/libraries";
 
 const LEGAL = ["Legal notice", "Privacy policy", "Cookies policy"];
 const IDLE_SPEED = 0.35;
@@ -96,17 +96,29 @@ export function Footer() {
           data-marquee-track
           className="flex w-max items-center gap-[7vw] pr-[7vw] motion-reduce:gap-8 motion-reduce:pr-0"
         >
-          {[...LIBRARIES, ...LIBRARIES].map((name, i) => (
+          {[...LIBRARIES, ...LIBRARIES].map((lib, i) => (
             <li
               key={i}
               aria-hidden="true"
               className="grid h-[5.5rem] w-[7.5rem] shrink-0 place-items-center border border-hairline bg-surface px-2 text-center text-[0.8125rem] leading-[1.2] font-medium text-red"
             >
-              {name}
+              {libLabel(lib)}
             </li>
           ))}
         </ul>
       </div>
+
+      {/* Resolves every asterisk on the page — the runners in the marquee and
+          arc above, and the frameworks in the strategy panels far higher up. */}
+      <p className="mx-auto mt-6 max-w-[52ch] px-6 text-center text-[0.75rem] leading-[1.6] text-ink-muted">
+        <span aria-hidden="true">*</span> Coming soon. This build generates cases
+        for <span className="text-ink">Vitest</span> and{" "}
+        <span className="text-ink">Jest</span>, both with{" "}
+        <span className="text-ink">Testing Library</span>, from React components,
+        hooks, and plain functions in TypeScript or JavaScript. End-to-end
+        runners and other frameworks are named here because they are on the way,
+        not because they work yet.
+      </p>
 
       <div className="mt-[7vh] flex items-center justify-center gap-3">
         <a

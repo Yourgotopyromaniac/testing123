@@ -25,7 +25,7 @@ const LEFT_STATS: Stat[] = [
 ];
 
 const RIGHT_STATS: Stat[] = [
-  { value: "4", label: "Testing libraries covered" },
+  { value: "3", label: "Testing libraries covered" },
   { value: "+100", label: "Components pasted" },
   { value: "+60", label: "Concepts taught" },
 ];

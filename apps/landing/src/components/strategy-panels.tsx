@@ -31,8 +31,8 @@ const PANELS: Panel[] = [
     band: "var(--concrete)",
     stats: [
       { label: "Languages", value: "TS / JS" },
-      { label: "Frameworks", value: "React, Vue, Svelte" },
-      { label: "Paste limit", value: "None" },
+      { label: "Frameworks", value: "React, Vue*, Svelte*" },
+      { label: "Paste limit", value: "15k characters" },
     ],
   },
   {
@@ -65,13 +65,13 @@ const PANELS: Panel[] = [
     key: "switch",
     nav: "Switch Libraries",
     display: ["Switch", "Libraries"],
-    body: "The same predicted cases work for whichever framework you use. Same knowledge, different syntax.",
+    body: "The same predicted cases work across the runners you already use. Same knowledge, different syntax.",
     silhouette: "/strategy/thistle.webp",
     band: "var(--concrete)",
     stats: [
       { label: "Runners", value: "Jest, Vitest" },
       { label: "DOM", value: "RTL" },
-      { label: "E2E", value: "Playwright" },
+      { label: "E2E", value: "Playwright*, Cypress*" },
     ],
   },
 ];

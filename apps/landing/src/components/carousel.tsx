@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
 import { GhostHeadline } from "@/components/ghost-headline";
-import { LIBRARIES as CARDS } from "@/lib/libraries";
+import { LIBRARIES as CARDS, libLabel } from "@/lib/libraries";
 
 const SWEEP = 90;
 const WHEEL = Array.from({ length: 16 }, (_, i) => CARDS[i % CARDS.length]);
@@ -157,9 +157,9 @@ export function Carousel() {
               transform: `rotate(${SWEEP / 2}deg)`,
             }}
           >
-            {WHEEL.map((label, i) => (
+            {WHEEL.map((lib, i) => (
               <div
-                key={`${label}-${i}`}
+                key={`${lib.name}-${i}`}
                 data-card
                 className="absolute w-[var(--card-w)]"
                 style={
@@ -176,14 +176,14 @@ export function Carousel() {
               >
                 <div className="grid aspect-[1/1.08] w-full place-items-center border border-hairline bg-surface px-[6%] md:px-[8%]">
                   <span className="text-center text-[0.5625rem] leading-[1.15] font-medium text-red uppercase md:text-[clamp(0.7rem,1.05vw,1.1rem)]">
-                    {label}
+                    {libLabel(lib)}
                   </span>
                 </div>
                 <span
                   data-card-label
                   className="mt-2 block text-[0.75rem] text-ink-muted"
                 >
-                  {label}
+                  {libLabel(lib)}
                 </span>
               </div>
             ))}
@@ -193,14 +193,14 @@ export function Carousel() {
           data-wheel-caption
           className="absolute inset-x-0 top-[var(--caption-top)] z-20 text-center text-[clamp(1.05rem,1.59vw,1.75rem)] text-ink/70"
         >
-          {CARDS.map((label, i) => (
+          {CARDS.map((lib, i) => (
             <span
-              key={label}
+              key={lib.name}
               data-caption={i}
               className="absolute inset-x-0"
               style={{ opacity: 0 }}
             >
-              {label}
+              {libLabel(lib)}
             </span>
           ))}
         </div>
