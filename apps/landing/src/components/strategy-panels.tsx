@@ -77,9 +77,6 @@ const PANEL_VH = 110;
 const DISPLAY_INK = "var(--ink)";
 const NAV_IDLE = "rgb(43 43 43 / 0.45)";
 
-// Transition window within each 1-unit scroll slot. The slide occupies the
-// middle so a settled panel gets real dwell time on either side, like the
-// reference.
 const SLIDE_AT = 0.18;
 const SLIDE_DUR = 0.64;
 
@@ -108,13 +105,6 @@ export function StrategyPanels() {
         });
         gsap.set(disc, { attr: GLYPH.discSquare });
 
-        // The semicircle pair is driven by geometry, not transforms: a proxy
-        // holds the shared radius, each half's chord line, and the lower
-        // half's sweep angle, and every scrub tick rewrites both arc paths
-        // from it. That keeps the rotation pivot exactly on the chord centre.
-        // theta 0 = the lower half is the dome-down bottom of the circle;
-        // theta -180 = it has swung to dome-up (the settled, stacked-hills
-        // fund-of-funds mark); theta -360 = dome-down again for the rejoin.
         const semiState = { r: GLYPH.semiRadius, cT: 80, cB: 80, theta: 0 };
         const renderSemis = () => {
           const { r, cT, cB, theta } = semiState;
@@ -130,9 +120,6 @@ export function StrategyPanels() {
             `M${80 + dx},${cB + dy} A${r},${r} 0 0 1 ${80 - dx},${cB - dy} Z`,
           );
         };
-
-        // — Animations 1–2: while the section scrolls into view, the stacked
-        //   column steps apart and shears into the private-equity slabs.
         const entry = gsap.timeline({
           scrollTrigger: {
             trigger: root.current,
@@ -197,16 +184,12 @@ export function StrategyPanels() {
             { autoAlpha: 0, duration: 0.3, immediateRender: false },
             at + SLIDE_AT,
           );
-          // The whole outgoing pane — field and silhouette — recedes into
-          // dark grey, not just its background colour.
           tl.fromTo(
             q(`[data-pane-dim='${from.key}']`),
             { opacity: 0 },
             { opacity: 0.45, duration: SLIDE_DUR, immediateRender: false },
             at + SLIDE_AT,
           );
-          // Incoming display type rides up ghosted, then inks in as the
-          // panel settles.
           tl.fromTo(
             q(`[data-display='${to.key}']`),
             { autoAlpha: 0.12 },
@@ -233,15 +216,13 @@ export function StrategyPanels() {
           ease = "power1.inOut",
         ) => tl.to(poly(i), { attr: pts(points), duration, ease }, position);
 
-        // — Transition 1 (Animations 3–7): slabs → rectangles → bar →
-        //   square → 2×2 grid → chamfered blocks.
         morph(0, GLYPH.sepTop, 0.10, 0.16);
         morph(1, GLYPH.sepBot, 0.10, 0.16);
         morph(0, GLYPH.barLeft, 0.26, 0.14);
         morph(1, GLYPH.barRight, 0.26, 0.14);
         morph(0, GLYPH.square, 0.40, 0.12, "power1.out");
         morph(1, GLYPH.square, 0.40, 0.12, "power1.out");
-        // the coincident square hands over to its four quadrants
+
         tl.set(poly(0), { attr: pts(GLYPH.quadTL) }, 0.53);
         tl.set(poly(1), { attr: pts(GLYPH.quadTR) }, 0.53);
         tl.set(poly(2), { attr: pts(GLYPH.quadBL), autoAlpha: 1 }, 0.53);
@@ -255,8 +236,6 @@ export function StrategyPanels() {
         morph(2, GLYPH.blockBL, 0.70, 0.26, "power2.inOut");
         morph(3, GLYPH.blockBR, 0.70, 0.26, "power2.inOut");
 
-        // — Transition 2 (Animations 8–11): blocks → staggered cluster →
-        //   square → circle → split semicircles.
         morph(0, GLYPH.clusterTL, 1.10, 0.2);
         morph(1, GLYPH.clusterTR, 1.10, 0.2);
         morph(2, GLYPH.clusterBL, 1.10, 0.2);
@@ -265,7 +244,7 @@ export function StrategyPanels() {
         morph(1, GLYPH.square, 1.32, 0.11);
         morph(2, GLYPH.square, 1.32, 0.11);
         morph(3, GLYPH.square, 1.32, 0.11);
-        // the merged square hands over to the disc actor
+
         tl.set([...poly(0), ...poly(1), ...poly(2), ...poly(3)], {
           autoAlpha: 0,
         }, 1.44);
@@ -275,11 +254,10 @@ export function StrategyPanels() {
           { attr: GLYPH.discCircle, duration: 0.11, ease: "power1.inOut" },
           1.46,
         );
-        // the circle hands over to the two semicircles
+
         tl.set(disc, { autoAlpha: 0 }, 1.585);
         tl.set([...semiT, ...semiB], { autoAlpha: 1 }, 1.585);
-        // split wide through the S pose: at the widest point the lower half
-        // has swung a half-turn, so both domes face up together
+
         tl.to(
           semiState,
           {
@@ -293,8 +271,7 @@ export function StrategyPanels() {
           },
           1.6,
         );
-        // then both grow into the settled fund-of-funds mark: two dome-up
-        // hills, the lower peak meeting the upper chord
+
         tl.to(
           semiState,
           {
@@ -308,9 +285,7 @@ export function StrategyPanels() {
           1.79,
         );
 
-        // — Transition 3 (Animations 12–13): the halves wheel onward through
-        //   another full turn while shrinking back into the circle, square
-        //   off, split, and peak into the pentagons.
+
         tl.to(
           semiState,
           {
@@ -324,7 +299,7 @@ export function StrategyPanels() {
           },
           2.06,
         );
-        // the rejoined circle hands back to the disc actor
+
         tl.set([...semiT, ...semiB], { autoAlpha: 0 }, 2.29);
         tl.set(disc, { attr: GLYPH.discCircle, autoAlpha: 1 }, 2.29);
         tl.to(
@@ -332,7 +307,7 @@ export function StrategyPanels() {
           { attr: GLYPH.discSquare, duration: 0.12, ease: "power1.inOut" },
           2.3,
         );
-        // the square hands over to its two horizontal halves
+        
         tl.set(disc, { autoAlpha: 0 }, 2.43);
         tl.set(poly(0), { attr: pts(GLYPH.halfTop), autoAlpha: 1 }, 2.43);
         tl.set(poly(1), { attr: pts(GLYPH.halfBot), autoAlpha: 1 }, 2.43);

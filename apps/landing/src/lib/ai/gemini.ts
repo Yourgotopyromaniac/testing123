@@ -1,17 +1,3 @@
-/**
- * Gemini implementation of TestCaseProvider.
- *
- * Chosen for v1 because the free tier needs no card and no billing account.
- * Note that free-tier inputs may be used to improve Google's models, and this
- * app's input is user-pasted source code — the UI says so, and it is the reason
- * this sits behind an interface rather than being called directly.
- *
- * SDK shape verified against @google/genai 2.17.1: `interactions.create` with a
- * top-level `system_instruction` and `response_format`, result text on
- * `output_text`. This is the current API and differs from the older
- * `models.generateContent` / `generationConfig.responseSchema` form.
- */
-
 import { GoogleGenAI } from "@google/genai";
 import {
   GENERATE_SCHEMA,
@@ -35,12 +21,7 @@ import {
   type TestCaseProvider,
 } from "./provider";
 
-/**
- * Gemini surfaces failures as prose in the error message rather than as typed
- * codes, so string matching is the available option. Patterns follow the wire
- * vocabulary (RESOURCE_EXHAUSTED, NOT_FOUND, PERMISSION_DENIED) plus the plain
- * language the SDK sometimes wraps them in.
- */
+
 function classify(cause: unknown): ProviderErrorKind {
   const text = cause instanceof Error ? cause.message : String(cause ?? "");
 
@@ -56,10 +37,7 @@ function classify(cause: unknown): ProviderErrorKind {
   return "unknown";
 }
 
-/**
- * Free-tier Flash. Override with GEMINI_MODEL if the id moves or you want to
- * try a different tier without touching code.
- */
+
 const DEFAULT_MODEL = "gemini-3.6-flash";
 
 export function createGeminiProvider(apiKey: string): TestCaseProvider {
@@ -104,9 +82,6 @@ export function createGeminiProvider(apiKey: string): TestCaseProvider {
     try {
       return JSON.parse(text);
     } catch (cause) {
-      // response_format should make this impossible; if it happens the response
-      // was truncated or the model ignored the schema. Either way it is a 502,
-      // not something to paper over.
       throw new ProviderError(`Gemini returned malformed JSON for ${label}`, cause);
     }
   }

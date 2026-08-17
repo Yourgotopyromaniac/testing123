@@ -1,8 +1,3 @@
-/**
- * Widths are picked from fixed cycles rather than Math.random so a row looks the
- * same on every render — random widths shimmer-shift on each re-render and read
- * as jitter rather than loading.
- */
 const TITLE_W = ["78%", "62%", "85%", "70%", "56%", "80%"];
 const BODY_W = [
   ["96%", "88%"],
@@ -18,7 +13,6 @@ function Bar({ w, h = "0.55rem" }: { w: string; h?: string }) {
   return <span className="skeleton block" style={{ width: w, height: h }} />;
 }
 
-/** Mirrors CaseRow's geometry so the swap to real content doesn't jump. */
 export function CaseRowSkeleton({ step }: { step: number }) {
   const body = BODY_W[step % BODY_W.length]!;
 
@@ -46,15 +40,6 @@ export function CaseRowSkeleton({ step }: { step: number }) {
   );
 }
 
-/**
- * A fixed handful of rows, staggered in once on mount.
- *
- * An earlier version grew from three rows to seven while the request was in
- * flight, to suggest ongoing work. It read well in isolation and badly in use:
- * the page got taller under the reader, moving the scroll position while they
- * were still looking at it. The entrance stagger stays — it happens once and
- * settles — but the height does not change after mount.
- */
 export function CaseListSkeleton({ count = 3 }: { count?: number }) {
   return (
     <ul aria-hidden="true" className="mt-2 border-b border-hairline">
@@ -65,7 +50,6 @@ export function CaseListSkeleton({ count = 3 }: { count?: number }) {
   );
 }
 
-/** Fills the CodeBlock frame while a single test body is being written. */
 export function CodeBlockSkeleton({ lines = 8 }: { lines?: number }) {
   return (
     <figure aria-hidden="true" className="border border-hairline bg-surface">

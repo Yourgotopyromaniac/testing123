@@ -1,11 +1,3 @@
-/**
- * Ported from the sibling better-md-preview project.
- *
- * Three strokes chasing each other around the mark, offset by 0.6s so the
- * rotation reads as continuous. Pure SMIL — no library, no rAF, and it keeps
- * animating even while the main thread is busy parsing a large response, which
- * is exactly when a spinner needs to stay smooth.
- */
 export function MarkSpinner({ className }: { className?: string }) {
   return (
     <svg

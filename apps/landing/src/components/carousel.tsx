@@ -213,9 +213,6 @@ export function Carousel() {
       </div>
       <div className="relative overflow-x-clip pb-[10vh] md:pb-[14vh]">
         <div className="mx-auto w-full max-w-[1100px] md:px-6">
-          {/* Wider than the column it sits in on small screens, so the map reads
-              at map scale rather than as a thumbnail. data-map wraps the image
-              alone, so the pins stay registered to it at every width. */}
           <div
             data-map
             className="relative left-1/2 w-[185%] -translate-x-1/2 md:left-auto md:w-full md:translate-x-0"

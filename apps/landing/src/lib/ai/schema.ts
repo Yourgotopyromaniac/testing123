@@ -1,20 +1,3 @@
-/**
- * The shape of a generated run, and the JSON Schema the model is constrained to.
- *
- * Two fields exist purely to make lazy test generation expensive:
- *
- * - `catches` forces the model to name the edit to the source that breaks the
- *   test. A test that guards nothing has nothing honest to write here, and it
- *   has to be written while generating rather than defended afterwards.
- * - `mocks` forces every mock to be classified as an external boundary or an
- *   internal collaborator. Mocking a child component is the single most common
- *   way to produce a test that passes without proving anything, and it is much
- *   harder to fudge a classification than a paragraph of prose.
- *
- * Keep the TypeScript types and the JSON Schema below in sync by hand — the
- * schema is what the model sees, the types are what the app sees, and nothing
- * generates one from the other.
- */
 
 export type Runner = "vitest" | "jest";
 
@@ -35,9 +18,7 @@ export const CASE_KINDS = [
 export type CaseKind = (typeof CASE_KINDS)[number];
 
 export type MockDecl = {
-  /** What is mocked: "./api", "./UserCard", "Date.now". */
   target: string;
-  /** external = outside the code under test. internal = a collaborator. */
   boundary: "external" | "internal";
   justification: string;
 };
@@ -46,53 +27,30 @@ export type TestCase = {
   id: string;
   title: string;
   kind: CaseKind;
-  /** Shown with the case. The reasoning IS the teaching. */
   reasoning: string;
-  /** The concrete change to the source that makes this test fail. */
   catches: string;
-  /** Empty when the case mocks nothing, which should be the common result. */
   mocks: MockDecl[];
 };
 
 export type PredictionReview = {
-  /** Case ids the user's prediction covered. */
   anticipated: string[];
-  /** Case ids it missed. */
   missed: string[];
-  /** Things the user raised that aren't among the cases, each with a note. */
   uncovered: string[];
 };
 
 export type GenerateResult = {
   cases: TestCase[];
-  /** null when the user submitted no prediction. */
   review: PredictionReview | null;
 };
 
 export type RevealResult = { caseId: string; code: string };
 
-/**
- * Matches the "Cases per component: 3 – 20" claim on the strategy panel.
- *
- * The floor was 6. A three-line passthrough component does not have six things
- * worth testing, and the model filled the gap by inventing failure modes the
- * component had no reason to contain — a length-limit throw, a switch to
- * dangerouslySetInnerHTML. That is coverage theatre, the exact failure the rest
- * of this file exists to prevent, so the floor came down rather than the
- * standard. Real components are unaffected; they clear 8–10 unprompted.
- */
 export const MIN_CASES = 3;
 export const MAX_CASES = 20;
 
-/** Matches the "Paste limit: 15k characters" claim on the strategy panel. */
 export const MAX_INPUT_CHARS = 15_000;
-
-/** The prediction is a paragraph, not a document. Bounds the prompt either way. */
 export const MAX_PREDICTION_CHARS = 4_000;
 
-// ---------------------------------------------------------------------------
-// JSON Schema — what the model is constrained to emit.
-// ---------------------------------------------------------------------------
 
 const MOCK_SCHEMA = {
   type: "object",
@@ -198,13 +156,6 @@ export const REVEAL_SCHEMA = {
   required: ["tests"],
 } as const;
 
-// ---------------------------------------------------------------------------
-// Runtime validation.
-//
-// response_format should guarantee the shape, but this is model output crossing
-// a trust boundary into our UI. A malformed response must surface as a clean
-// error, never as an undefined read three components deep.
-// ---------------------------------------------------------------------------
 
 export class InvalidModelOutput extends Error {}
 
@@ -261,7 +212,6 @@ export function parseGenerateResult(
 
   const cases = o.cases.map((c, i) => parseCase(c, `cases[${i}]`));
 
-  // Duplicate ids would silently break reveal lookup and React keys.
   const seen = new Set<string>();
   for (const c of cases) {
     if (seen.has(c.id)) throw new InvalidModelOutput(`duplicate case id: ${c.id}`);
@@ -273,7 +223,6 @@ export function parseGenerateResult(
   const r = o.review as Record<string, unknown> | undefined;
   if (!r) return { cases, review: null };
 
-  // Drop ids the model invented — the review must point at real cases.
   const known = (ids: string[]) => ids.filter((id) => seen.has(id));
 
   return {

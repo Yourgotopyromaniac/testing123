@@ -1,15 +1,3 @@
-/**
- * Export builders for a completed run.
- *
- * Two artifacts, because a run produces two different things:
- *
- * - the suite (`assembleSuite` in ./suite) — runnable code, only as complete as
- *   the tests you have revealed;
- * - the notes (below) — the cases, the reasoning, what each one catches and what
- *   it mocks. That is the part this product exists to produce, and it is worth
- *   keeping whether or not a single line of test code was revealed.
- */
-
 import type {
   GenerateResult,
   PredictionReview,
@@ -17,7 +5,6 @@ import type {
   TestCase,
 } from "./schema";
 
-/** Safe for a filename on any platform, and still recognisable. */
 export function fileStem(subject: string): string {
   const cleaned = subject.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return cleaned || "component";
@@ -28,25 +15,10 @@ const RUNNER_LABEL: Record<Runner, string> = {
   jest: "Jest + Testing Library",
 };
 
-/**
- * Escapes prose destined for Markdown.
- *
- * The model writes JSX inline constantly — "dropping the name prop from
- * <UserCard />" — and a renderer treats that as an HTML tag and drops it
- * silently, taking the most useful part of the sentence with it. A backslash
- * escape renders as a literal `<` and still reads cleanly in a plain editor.
- *
- * Applies to prose only. Fenced code is left exactly as written.
- */
 function md(text: string): string {
   return text.replace(/</g, "\\<");
 }
 
-/**
- * Picks a fence long enough to survive whatever is inside it. A test body
- * containing a triple backtick would otherwise terminate the block early and
- * scramble the rest of the document.
- */
 function fence(code: string): string {
   const longest = [...code.matchAll(/`{3,}/g)].reduce(
     (n, m) => Math.max(n, m[0].length),
@@ -103,7 +75,6 @@ export function toMarkdown(args: {
   runner: Runner;
   result: GenerateResult;
   prediction: string;
-  /** caseId → test body, for those that have been revealed. */
   revealed: Record<string, string>;
 }): string {
   const { subject, runner, result, prediction, revealed } = args;
@@ -153,10 +124,6 @@ export function toMarkdown(args: {
   return lines.join("\n");
 }
 
-/**
- * Browser-only. Object URLs leak until revoked, so this revokes on the next
- * frame — after the click has been dispatched, before the tab accumulates them.
- */
 export function downloadText(filename: string, text: string, mime: string) {
   const url = URL.createObjectURL(new Blob([text], { type: `${mime};charset=utf-8` }));
   const a = document.createElement("a");

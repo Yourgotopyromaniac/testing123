@@ -103,10 +103,6 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
 
       let open = true;
       setOpen.current = (next, instant = false) => {
-        // Without hover the rail is simply always out, so there is no state to
-        // animate. A tap still emits pointerenter/pointerleave, which would
-        // otherwise schedule a collapse that then snaps back the moment
-        // clearProps hands the width to the (hover: none) rule.
         if (!hoverable || next === open) return;
         open = next;
         const stop = THEME_CHOICES.indexOf(active.current ?? "system");
@@ -167,8 +163,6 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
     closeTimer.current = setTimeout(() => setOpen.current(false), CLOSE_DELAY);
   };
 
-  // Lean and tooltip are both answers to a pointer resting somewhere. A tap has
-  // no such state, so on touch they stay out of the way entirely.
   const point = (i: number) => {
     if (!canHover.current) return;
     lean(i);

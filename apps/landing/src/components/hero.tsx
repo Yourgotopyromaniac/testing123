@@ -25,16 +25,9 @@ export function Hero() {
           ...vars,
         });
 
-      // Entrance, cloud ambience and the fade-out. Every width — on a phone
-      // this is the whole hero.
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.set(landscape, { autoAlpha: 0, scale: 1.08 });
         gsap.set(q("[data-line-inner]"), { yPercent: 108, y: 0 });
-        // No gsap.set for the headline: its from-state is the CSS above, and
-        // per-line offsets would need a function-based value here. GSAP reads
-        // the computed translateX (ems already resolved to px) and tweens it to
-        // 0 — safe, unlike the % transforms elsewhere in this file, which
-        // getComputedStyle also resolves to px and GSAP then double-applies.
         gsap.set(q("[data-fade-in]"), { autoAlpha: 0 });
 
         const intro = gsap.timeline({ defaults: { ease: "power2.out" } });
@@ -78,10 +71,6 @@ export function Hero() {
           duration: 6.5,
           delay: 0.6,
         });
-        // Percentage ends are resolved against the viewport by ScrollTrigger
-        // itself. Doing the same arithmetic in a function-based end means
-        // reading window.innerHeight on every refresh — which on a phone fires
-        // each time the URL bar shows or hides.
         gsap.to(q("[data-scroll-hint]"), {
           autoAlpha: 0,
           ease: "none",
@@ -105,16 +94,6 @@ export function Hero() {
           );
         };
       });
-
-      // Parallax and the heavy mountain-layer drifts: pointer-precision widths
-      // only.
-      //
-      // On a phone the address bar collapsing on scroll fires a resize, which
-      // refreshes ScrollTrigger, which re-measures a scrub anchored to a dvh
-      // element — and the landscape jumps mid-gesture. Desktop emulators never
-      // show it because they have no address bar to collapse. Continuously
-      // scaling three full-bleed images is also the most expensive thing on the
-      // page, and phones are where that costs the most.
       mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
         drift("[data-layer-front]", {
           scale: 1.035,
@@ -147,19 +126,8 @@ export function Hero() {
           .to(q("[data-layer-bg]"), { yPercent: 7 }, 0)
           .to(q("[data-layer-mid]"), { yPercent: 3 }, 0)
           .to(q("[data-cloud='b'],[data-cloud='c']"), { yPercent: -7 }, 0)
-          // Fires late because the parallax is still carrying the landscape
-          // down the page at this point — it is trailing past the next section,
-          // not sitting in the hero.
           .to(q("[data-landscape-fade]"), { opacity: 0, duration: 0.45 }, 0.5);
       });
-
-      // The same fade, retimed for phones.
-      //
-      // Without the parallax the landscape no longer follows you down the page,
-      // so the desktop timing would run entirely after the hero had scrolled
-      // out of sight — a fade nobody can see. Here it plays across the hero's
-      // own exit instead, so the landscape dissolves as it leaves rather than
-      // simply sliding away.
       mm.add(
         "(prefers-reduced-motion: no-preference) and (max-width: 767px)",
         () => {
@@ -259,10 +227,6 @@ export function Hero() {
           data-headline
           className="absolute top-[26.2%] left-[9.8vw] text-[clamp(3.25rem,11.3vw,14rem)] leading-[0.72] font-medium tracking-[-0.03em]"
         >
-          {/* `slide` is where the line starts relative to its settled indent:
-              "Learn" is already flush so it only fades, while the lower two
-              begin nearer the column edge and travel right into the staircase.
-              Ems, so the offset tracks the fluid type size. */}
           {[
             { text: "Learn", indent: "0em", slide: "0em" },
             { text: "to", indent: "0.40em", slide: "-0.28em" },

@@ -1,10 +1,3 @@
-/**
- * Request guards and error mapping shared by the two route handlers.
- *
- * Everything here runs server-side. The client mirrors some of it (a character
- * counter, a disabled button) for feedback only — none of that is a control.
- */
-
 import { NextResponse } from "next/server";
 import {
   CASE_KINDS,
@@ -26,17 +19,6 @@ export class RequestRejected extends Error {
   }
 }
 
-/**
- * Rejects prose without rejecting valid code. Deliberately permissive: wrongly
- * turning away a real component is a much worse failure than letting an odd
- * snippet reach the model, so this only needs to catch "please write me tests"
- * typed into the box.
- *
- * Two of three signals, not all three — requiring brackets alongside a keyword
- * rejected legitimate bracket-free source such as `export const MAX = 99;` and
- * `const f = x => x + 1`. Prose about code ("I want to export my function")
- * trips at most one signal and is still turned away.
- */
 const CODE_SIGNALS = [
   /\b(function|const|let|var|class|import|export|return|await|async)\b|=>/,
   /[{}()[\]]/,
@@ -55,7 +37,10 @@ export function requireCode(value: unknown): string {
   const code = value.trim();
 
   if (!code) {
-    throw new RequestRejected(400, "Paste a component, hook, or function first.");
+    throw new RequestRejected(
+      400,
+      "Paste a component, hook, or function first.",
+    );
   }
 
   if (code.length > MAX_INPUT_CHARS) {
@@ -90,19 +75,16 @@ export function optionalPrediction(value: unknown): string | undefined {
   return text;
 }
 
-/**
- * Cases come back from the client to be revealed, and get echoed into the reveal
- * prompt. The user could put anything in them — same as `code`, which the prompt
- * already treats as data — so this only bounds size and shape, and drops the
- * fields the reveal call has no use for.
- */
 export function requireCases(value: unknown): TestCase[] {
   if (!Array.isArray(value) || value.length === 0) {
     throw new RequestRejected(400, "No cases to reveal.");
   }
 
   if (value.length > MAX_CASES) {
-    throw new RequestRejected(400, `Cannot reveal more than ${MAX_CASES} cases at once.`);
+    throw new RequestRejected(
+      400,
+      `Cannot reveal more than ${MAX_CASES} cases at once.`,
+    );
   }
 
   const field = (v: unknown, name: string, cap: number): string => {
@@ -127,7 +109,8 @@ export function requireCases(value: unknown): TestCase[] {
       mocks: Array.isArray(c.mocks)
         ? c.mocks.slice(0, 10).map((m) => {
             const o = m as Record<string, unknown>;
-            const boundary = o?.boundary === "internal" ? "internal" : "external";
+            const boundary =
+              o?.boundary === "internal" ? "internal" : "external";
             return {
               target: field(o?.target, "mock target", 200),
               boundary,
@@ -149,14 +132,12 @@ export async function readJson(req: Request): Promise<Record<string, unknown>> {
   }
 }
 
-/**
- * Maps a thrown error to a response. Nothing here leaks a stack trace or a
- * provider message to the client — those go to the server log, and the client
- * gets something it can act on.
- */
 export function errorResponse(error: unknown) {
   if (error instanceof RequestRejected) {
-    return NextResponse.json({ error: error.message }, { status: error.status });
+    return NextResponse.json(
+      { error: error.message },
+      { status: error.status },
+    );
   }
 
   if (error instanceof ProviderNotConfigured) {
@@ -184,11 +165,12 @@ export function errorResponse(error: unknown) {
   }
 
   if (error instanceof ProviderError) {
-    console.error(`[api] provider error (${error.kind}):`, error.message, error.cause);
+    console.error(
+      `[api] provider error (${error.kind}):`,
+      error.message,
+      error.cause,
+    );
 
-    // Each of these has a different fix, so each gets its own message. A single
-    // "provider failed" would make a wrong model id indistinguishable from an
-    // exhausted quota.
     switch (error.kind) {
       case "rate_limit":
         return NextResponse.json(
@@ -222,7 +204,10 @@ export function errorResponse(error: unknown) {
 
       default:
         return NextResponse.json(
-          { error: "The model provider could not complete the request. Try again." },
+          {
+            error:
+              "The model provider could not complete the request. Try again.",
+          },
           { status: 502 },
         );
     }

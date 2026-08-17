@@ -20,16 +20,6 @@ import { ToastStack, useToasts } from "@/components/toast";
 import type { TestCase } from "@/lib/ai/schema";
 import { PREVIEW_CASES, PREVIEW_CODE } from "./sample";
 
-/**
- * Gallery of every loading and result state, driven by fixtures and simulated
- * latency instead of the API.
- *
- * It exists because these states are the hardest part of the app to review: a
- * real run shows each of them once, for a few seconds, and costs a generation
- * against a free-tier quota. Here they can be replayed as often as you like.
- *
- * Reachable at /app/preview. Not linked from the app itself.
- */
 
 const DELAY_MS = 2400;
 
@@ -57,7 +47,6 @@ function Section({
   );
 }
 
-/** Labels one variant inside a section that shows several. */
 function ActionState({
   label,
   children,
@@ -73,11 +62,7 @@ function ActionState({
   );
 }
 
-/**
- * A CaseRow wired to a fake reveal so the skeleton → code transition is real.
- * Every row in this gallery goes through here — a no-op onReveal would make the
- * button flip straight to the failure note and misrepresent the interaction.
- */
+
 function LiveCaseRow({
   item,
   outcome = "success",
@@ -102,8 +87,7 @@ function LiveCaseRow({
 }
 
 export default function PreviewPage() {
-  // Bumping this remounts the animated blocks so entry staggers replay without
-  // a full page reload.
+
   const [run, setRun] = useState(0);
   const [draft, setDraft] = useState(PREVIEW_CODE);
   const { toasts, push, dismiss } = useToasts();

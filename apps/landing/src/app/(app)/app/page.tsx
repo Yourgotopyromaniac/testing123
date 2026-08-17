@@ -22,7 +22,6 @@ import {
 
 type Stage = "input" | "loading" | "results";
 
-/** Requests left in the caller's window, when the route reported it. */
 type Posted<T> = { data: T; remaining: number | null };
 
 async function postJson<T>(url: string, body: unknown): Promise<Posted<T>> {
@@ -48,7 +47,6 @@ async function postJson<T>(url: string, body: unknown): Promise<Posted<T>> {
   };
 }
 
-/** Free-tier budget is small enough that running it down should be visible. */
 const LOW_QUOTA = 2;
 
 export default function AppPage() {
@@ -105,9 +103,6 @@ export default function AppPage() {
 
     setCode(text);
     setLoadedFiles(accepted);
-
-    // Loaded regardless of length, so it can be trimmed in place rather than
-    // silently refused — but the counter and Generate stay honest about it.
     if (text.length > MAX_INPUT_CHARS) {
       push(
         "warning",
@@ -126,7 +121,6 @@ export default function AppPage() {
     );
   }
 
-  /** Surfaced once per request rather than as a persistent meter. */
   function warnIfLow(remaining: number | null, what: string) {
     if (remaining === null || remaining > LOW_QUOTA) return;
     push(
@@ -166,8 +160,6 @@ export default function AppPage() {
 
   async function reveal(targets: TestCase[]) {
     const ids = targets.map((c) => c.id);
-    // A bulk reveal leaves every row collapsed, so without an explicit signal a
-    // successful call is indistinguishable from nothing happening.
     const bulk = targets.length > 1;
     setPending((p) => [...p, ...ids]);
 
@@ -185,8 +177,6 @@ export default function AppPage() {
       const n = data.tests.length;
 
       if (n < targets.length) {
-        // The route drops any test whose caseId doesn't match one we asked for,
-        // so a short response means some cases came back unusable.
         push(
           "warning",
           `${n} of ${targets.length} tests written`,
@@ -204,8 +194,6 @@ export default function AppPage() {
     } catch (e) {
       const message =
         e instanceof Error ? e.message : "Could not write that test.";
-      // Toast rather than the inline banner: this is triggered from the results
-      // list, where the user is usually scrolled well past the top of the page.
       push("error", bulk ? "Could not write the tests" : "Could not write that test", message);
     } finally {
       setPending((p) => p.filter((id) => !ids.includes(id)));
@@ -294,9 +282,6 @@ export default function AppPage() {
               >
                 Component
               </label>
-              {/* Drop target wraps the field so the whole area accepts files,
-                  not just a button. dragenter/leave fire per child element, so
-                  the highlight is keyed off the wrapper's own boundary. */}
               <div
                 className="relative mt-2"
                 onDragOver={(e) => {
@@ -340,7 +325,6 @@ export default function AppPage() {
                 className="sr-only"
                 onChange={(e) => {
                   void ingestFiles(Array.from(e.target.files ?? []));
-                  // Cleared so re-picking the same file fires change again.
                   e.target.value = "";
                 }}
               />
@@ -520,10 +504,6 @@ export default function AppPage() {
               />
             </div>
 
-            {/* An inline panel rather than a floating menu: there is room for it,
-                and each format can say what it actually contains — which matters
-                because the notes are useful with no code revealed and the suite
-                is not. */}
             {showExport && (
               <div className="mt-5">
                 <ExportPanel

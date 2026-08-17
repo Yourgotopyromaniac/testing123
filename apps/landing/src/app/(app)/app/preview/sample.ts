@@ -1,11 +1,5 @@
 import type { TestCase } from "@/lib/ai/schema";
 
-/**
- * Fixtures for the loading-state gallery. Written by hand, never fetched — the
- * whole point of that route is reviewing motion and colour without spending a
- * generation.
- */
-
 export const PREVIEW_CASES: TestCase[] = [
   {
     id: "increments",
@@ -45,12 +39,6 @@ export const PREVIEW_CASES: TestCase[] = [
   },
 ];
 
-/**
- * Deliberately exercises every token type the theme maps: comments, strings,
- * template literals, keywords, arrow functions, JSX tags and attributes,
- * numbers, booleans and class names. If a colour looks wrong, it is visible
- * here.
- */
 export const PREVIEW_CODE = `// Boundary: reaching the clamp through the input, not the disabled button.
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

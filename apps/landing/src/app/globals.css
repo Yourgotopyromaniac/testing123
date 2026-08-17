@@ -20,20 +20,14 @@
   --img-mesh: none;
   --img-portrait: grayscale(1);
 
-  /* Skeleton bar and the sheen that sweeps across it. */
   --skeleton-base: #e2e2e0;
   --skeleton-sheen: #f2f2f0;
 
-  /* Status accents. The palette is otherwise red/ink only — these exist because
-     a warning that looks like an error, or a success that looks like neutral
-     text, has failed at its job. Kept desaturated so they read as accents in a
-     monotone interface rather than as decoration. */
+
   --signal-ok: #2f7d4f;
   --signal-warn: #a86a00;
 
-  /* Syntax colours. Consumed by the prism theme in lib/syntax-theme.ts, which
-     references these as var() so highlighting follows light/dark with no JS.
-     Tag sits close to --red on purpose: JSX reads as brand-coloured. */
+
   --syn-comment: #a0a1a7;
   --syn-keyword: #a626a4;
   --syn-string: #50a14f;
@@ -412,9 +406,6 @@ body {
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Loading affordances
-   --------------------------------------------------------------------------- */
 
 @keyframes caret-blink {
   0%,
@@ -482,9 +473,6 @@ body {
   animation: skeleton-sheen 1.8s linear infinite;
 }
 
-/* Each skeleton row lands a beat after the one above it, so the group reads as
-   work arriving rather than a block that blinks into place. --step is set
-   inline per row. */
 .step-in {
   opacity: 0;
   animation: step-in 0.45s cubic-bezier(0.2, 0, 0.2, 1) forwards;

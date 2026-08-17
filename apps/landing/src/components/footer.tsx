@@ -109,8 +109,6 @@ export function Footer() {
         </ul>
       </div>
 
-      {/* Resolves every asterisk on the page — the runners in the marquee and
-          arc above, and the frameworks in the strategy panels far higher up. */}
       <p className="mx-auto mt-6 max-w-[52ch] px-6 text-center text-[0.75rem] leading-[1.6] text-ink-muted">
         <span aria-hidden="true">*</span> Coming soon. This build generates
         cases for <span className="text-ink">Vitest</span> and{" "}

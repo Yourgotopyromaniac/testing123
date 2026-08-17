@@ -3,15 +3,6 @@
 import { useEffect, useState } from "react";
 import { MarkSpinner } from "@/components/mark-spinner";
 
-/**
- * Typewriter status line, adapted from better-md-preview's ThinkingIndicator.
- *
- * The phrases describe the kind of work the model is doing rather than claiming
- * progress through it — we have no streaming signal, so a percentage or a step
- * counter would be invented. Cycling honest descriptions is the most a
- * non-streaming call can truthfully say.
- */
-
 const READING = [
   "Reading the component",
   "Tracing the props",
@@ -33,11 +24,7 @@ const DELETE_MS = 30;
 const HOLD_MS = 1150;
 const TICK_MS = 100;
 
-/**
- * `12.4s` under a minute, `2m 05.2s` beyond it. Seconds are zero-padded in the
- * minute form so the string keeps a constant width — paired with tabular
- * figures, the number stops shifting the layout on every tick.
- */
+
 function formatElapsed(ms: number): string {
   const total = ms / 1000;
   if (total < 60) return `${total.toFixed(1)}s`;
@@ -50,8 +37,6 @@ function ElapsedTimer() {
   const [ms, setMs] = useState(0);
 
   useEffect(() => {
-    // Anchored to a start stamp rather than accumulated per tick, so a throttled
-    // background tab or a slow frame cannot make the clock drift slow.
     const start = Date.now();
     const id = setInterval(() => setMs(Date.now() - start), TICK_MS);
     return () => clearInterval(id);
@@ -75,9 +60,7 @@ export function ThinkingIndicator({
 }: {
   phrases?: string[];
   className?: string;
-  /** Announced to screen readers in place of the animation. */
   label?: string;
-  /** Elapsed time since mount. Worth it on long waits, noise on short ones. */
   showTimer?: boolean;
 }) {
   const [index, setIndex] = useState(0);
@@ -112,8 +95,6 @@ export function ThinkingIndicator({
     <div role="status" className={`flex items-center gap-3 ${className}`}>
       <span className="sr-only">{label}</span>
       <MarkSpinner className="size-5 shrink-0 text-red" />
-      {/* Reserving the longest phrase keeps the timer at a fixed x. Without it
-          the timer slides on every typed character, which reads as jitter. */}
       <span
         aria-hidden="true"
         className="text-[0.9375rem] text-ink"

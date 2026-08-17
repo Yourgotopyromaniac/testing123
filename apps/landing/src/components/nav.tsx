@@ -6,8 +6,6 @@ import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { ThemeSwitch } from "@/components/theme-switch";
 
-// "Concepts" is gone: there is no such section to reach. The rest are in page
-// order, and every href resolves to a real id.
 const LINKS = [
   { label: "How it works", href: "#how-it-works" },
   { label: "Stack", href: "#stack" },
@@ -49,9 +47,6 @@ export function Nav() {
         "(prefers-reduced-motion: reduce)",
       ).matches;
       const t = (s: number) => (reduced ? 0 : s);
-
-      // The closed position comes from CSS as translateY(-100%); left alone,
-      // GSAP reads that back as a pixel y and adds yPercent on top of it.
       gsap.set(panel, { yPercent: -100, y: 0 });
 
       play.current = (show) => {

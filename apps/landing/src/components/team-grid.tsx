@@ -11,7 +11,6 @@ type Member = {
   name: string;
   role: string;
   src: string;
-  /** Overrides the default profile. Unused while the team is one person. */
   href?: string;
 };
 
@@ -109,10 +108,6 @@ export function TeamGrid() {
               className="group relative block aspect-[0.62] w-[24vw] min-w-[190px] shrink-0 overflow-hidden bg-concrete/45 motion-reduce:w-[calc(25%-1.2rem)] motion-reduce:min-w-0"
               onDragStart={(e) => e.preventDefault()}
             >
-              {/* The small type and high placement are the mobile treatment,
-                  where the card is barely wider than its own portrait. From md
-                  up this returns to the reference proportions: type that scales
-                  with the card's own vw width, sat lower in the frame. */}
               <span className="pointer-events-none absolute inset-x-0 top-[7%] z-10 px-3 text-center md:top-[13%] md:opacity-0 md:transition-opacity md:duration-300 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
                 <span className="block text-[0.625rem] leading-tight text-ink-muted md:text-[clamp(0.8125rem,0.9vw,1.0625rem)]">
                   {m.role}

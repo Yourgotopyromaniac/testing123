@@ -2,18 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/**
- * The app's single status surface, built rather than pulled in.
- *
- * A library would arrive with its own radius, shadow and colour assumptions to
- * override. This is styled from the design tokens directly: square corners,
- * hairline border, surface background, and a 2px left edge carrying the tone.
- *
- * Errors do not auto-dismiss. That is what lets a toast replace the inline
- * banner entirely — a rate-limit message says "wait a few minutes", and a
- * message like that has to still be there when you look back at it.
- */
-
 export type ToastTone = "success" | "warning" | "error";
 
 export type Toast = {
@@ -21,22 +9,15 @@ export type Toast = {
   tone: ToastTone;
   title: string;
   body?: string;
-  /** Optional trailing link, e.g. a suggested next step for the file. */
   link?: { href: string; label: string };
 };
 
 const LIFETIME_MS: Record<ToastTone, number | null> = {
   success: 6500,
   warning: 9000,
-  // null = stays until dismissed.
   error: null,
 };
 
-/**
- * Only the left edge carries the tone. In a monotone interface a 2px accent is
- * enough to classify the message at a glance, and colouring the text as well
- * would make every toast shout.
- */
 const EDGE: Record<ToastTone, string> = {
   success: "border-l-signal-ok",
   warning: "border-l-signal-warn",
@@ -61,8 +42,6 @@ export function useToasts() {
       link?: Toast["link"],
     ) => {
       setToasts((list) => {
-        // Replacing an identical live toast avoids stacking duplicates when
-        // the same action is retried — common with a rate limit.
         const deduped = list.filter(
           (t) => !(t.title === title && t.tone === tone),
         );
@@ -91,8 +70,6 @@ function ToastItem({
   const lifetime = LIFETIME_MS[toast.tone];
 
   useEffect(() => {
-    // Hovering holds it open — one that vanishes mid-sentence while you are
-    // reading it is worse than no toast at all.
     if (lifetime === null || paused) return;
     const t = setTimeout(() => onDismiss(toast.id), lifetime);
     return () => clearTimeout(t);

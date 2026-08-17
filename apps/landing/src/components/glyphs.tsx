@@ -1,18 +1,3 @@
-// The strategy glyph is played by a small cast of geometric actors inside one
-// 160×160 stage, mirroring the reference (docs/assets/reference.mp4 and the
-// frame-by-frame notes in strat-animation-better-described/Animations.md):
-//
-//   - four <polygon> actors cover every straight-edged state (squares, bars,
-//     slabs, chamfered blocks, pentagons). Each state is authored with the
-//     same six points in the same clockwise order, so a plain attribute tween
-//     produces exactly the described motion — corners chamfer or straighten
-//     because individual points travel, never because a path resamples.
-//   - one <rect> actor plays the square↔circle beat (corner radius 0 → 50%).
-//   - two semicircle <path> actors play the circle split, driven purely by
-//     transforms (scale / translate / rotate about the shared chord centre).
-//
-// Actors outside their scene are hidden; swaps happen at states where the
-// incoming cast covers the outgoing cast exactly, so cuts are invisible.
 
 /** 6-point clockwise polygon for a rectangle, with top/bottom edge midpoints. */
 const rect6 = (x1: number, y1: number, x2: number, y2: number) => {

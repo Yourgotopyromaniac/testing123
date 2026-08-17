@@ -39,14 +39,6 @@ const TITLE = "Testing123 — learn what to test";
 const DESCRIPTION =
   "Paste a component, get the test cases you should write and why and reveal code when you choose.";
 
-/**
- * Absolute base for Open Graph and Twitter URLs — relative paths are ignored by
- * every scraper, so `metadataBase` is what turns /meta.png into a real link.
- *
- * VERCEL_PROJECT_PRODUCTION_URL is the stable production domain rather than
- * VERCEL_URL, which is per-deployment and would point previews at themselves.
- * Set NEXT_PUBLIC_SITE_URL to override once there is a custom domain.
- */
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL

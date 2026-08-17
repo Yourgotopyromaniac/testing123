@@ -4,15 +4,6 @@ import { ACTION_BUTTON, CopyButton } from "./case-list";
 import { ThinkingIndicator, WRITING } from "@/components/thinking-indicator";
 import type { Runner } from "@/lib/ai/schema";
 
-/**
- * The results-page action row and its export panel.
- *
- * Extracted from page.tsx so /app/preview can render the real components with
- * fixture props instead of a hand-copied lookalike. A gallery that duplicates
- * markup stops telling the truth the first time either copy changes, which is
- * exactly when you would be relying on it.
- */
-
 export function ResultsActions({
   caseCount,
   revealedCount,
@@ -51,8 +42,6 @@ export function ResultsActions({
               data-cursor="link"
               disabled={pendingCount > 0}
               onClick={onRevealAll}
-              // Emphasised: the action the page pushes you toward once you have
-              // read the reasoning.
               className="border border-ink px-3.5 py-2 text-[0.8125rem] text-ink transition-colors hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-ink"
             >
               Reveal all tests
